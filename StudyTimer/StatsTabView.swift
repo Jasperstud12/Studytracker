@@ -100,15 +100,34 @@ struct StatsTabView: View {
         return buckets
     }
 
-    private var subjectTotals: [(subject: Subject, seconds: Int)] {
+    private struct SubjectTotalRow: Identifiable {
+        let id: String
+        let subject: Subject
+        let seconds: Int
+        let ratio: Double
+        let percent: Int
+    }
+
+    private var subjectTotals: [SubjectTotalRow] {
         var map: [String: Int] = [:]
         for s in sessions {
             map[s.subjectId, default: 0] += s.durationSec
         }
+        let grand = max(1, grandTotalSeconds)
         return subjects
-            .map { ($0, map[$0.id] ?? 0) }
-            .filter { $0.1 > 0 }
-            .sorted { $0.1 > $1.1 }
+            .compactMap { subj -> SubjectTotalRow? in
+                let sec = map[subj.id] ?? 0
+                guard sec > 0 else { return nil }
+                let ratio = Double(sec) / Double(grand)
+                return SubjectTotalRow(
+                    id: subj.id,
+                    subject: subj,
+                    seconds: sec,
+                    ratio: ratio,
+                    percent: Int((ratio * 100.0).rounded())
+                )
+            }
+            .sorted { $0.seconds > $1.seconds }
     }
 
     private var grandTotalSeconds: Int {
@@ -471,50 +490,11 @@ struct StatsTabView: View {
                     .foregroundStyle(AppTheme.textMuted)
                     .padding(.vertical, 4)
             } else {
-                GeometryReader { geo in
-                    HStack(spacing: 2) {
-                        ForEach(rows, id: \.subject.id) { item in
-                            let ratio = CGFloat(item.seconds) / CGFloat(grand)
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(item.subject.color)
-                                .frame(width: max(4, (geo.size.width - CGFloat(max(0, rows.count - 1)) * 2) * ratio))
-                        }
-                    }
-                }
-                .frame(height: 11)
-                .clipShape(Capsule())
+                distributionBar(rows: rows)
 
                 VStack(spacing: 10) {
-                    ForEach(rows, id: \.subject.id) { item in
-                        let pct = Int((Double(item.seconds) / Double(grand) * 100.0).rounded())
-                        VStack(spacing: 5) {
-                            HStack {
-                                HStack(spacing: 8) {
-                                    Circle()
-                                        .fill(item.subject.color)
-                                        .frame(width: 9, height: 9)
-                                    Text(item.subject.name)
-                                        .font(.system(size: 13, weight: .medium))
-                                        .foregroundStyle(AppTheme.textPrimary)
-                                        .lineLimit(1)
-                                }
-                                Spacer()
-                                Text("\(TimeFormat.hoursDecimal(item.seconds)) (\(pct)%)")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .monospacedDigit()
-                                    .foregroundStyle(AppTheme.textSecondary)
-                            }
-
-                            GeometryReader { geo in
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(Color(hex: "#1A1F2E"))
-                                    Capsule()
-                                        .fill(item.subject.color)
-                                        .frame(width: geo.size.width * CGFloat(item.seconds) / CGFloat(grand))
-                                }
-                            }
-                            .frame(height: 5)
-                        }
+                    ForEach(rows) { item in
+                        distributionRow(item)
                     }
                 }
             }
@@ -526,6 +506,55 @@ struct StatsTabView: View {
                 .stroke(AppTheme.border, lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func distributionBar(rows: [SubjectTotalRow]) -> some View {
+        let spacing: CGFloat = 2
+        let totalGap = CGFloat(max(0, rows.count - 1)) * spacing
+        return GeometryReader { geo in
+            let usableWidth = max(0, geo.size.width - totalGap)
+            HStack(spacing: spacing) {
+                ForEach(rows) { item in
+                    let segWidth = max(4, usableWidth * CGFloat(item.ratio))
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(item.subject.color)
+                        .frame(width: segWidth)
+                }
+            }
+        }
+        .frame(height: 11)
+        .clipShape(Capsule())
+    }
+
+    private func distributionRow(_ item: SubjectTotalRow) -> some View {
+        VStack(spacing: 5) {
+            HStack {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(item.subject.color)
+                        .frame(width: 9, height: 9)
+                    Text(item.subject.name)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Text("\(TimeFormat.hoursDecimal(item.seconds)) (\(item.percent)%)")
+                    .font(.system(size: 12, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color(hex: "#1A1F2E"))
+                    Capsule()
+                        .fill(item.subject.color)
+                        .frame(width: geo.size.width * CGFloat(item.ratio))
+                }
+            }
+            .frame(height: 5)
+        }
     }
 
     private var milestoneCard: some View {
