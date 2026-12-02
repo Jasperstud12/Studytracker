@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Focus — Study & Deep Work Timer</title>
+  <style>
+    :root {
+      --bg: #090A0F;
+      --card: #12151E;
+      --card-elev: #171B26;
+      --border: #1E2332;
+      --text: #F3F4F6;
+      --text-dim: #9CA3AF;
+      --text-muted: #6B7280;
+      --blue: #3B82F6;
+      --blue-glow: rgba(59, 130, 246, 0.22);
+      --green: #10B981;
+      --green-glow: rgba(16, 185, 129, 0.22);
+      --amber: #F59E0B;
+      --amber-glow: rgba(245, 158, 11, 0.22);
+      --teal: #14B8A6;
+      --danger: #EF4444;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: #040508;
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Simulated iPhone 15 Plus frame on desktop, fullscreen on mobile */
+    .phone-shell {
+      position: relative;
+      width: 430px;
+      height: min(932px, 96vh);
+      background: var(--bg);
+      border-radius: 44px;
+      border: 1px solid #22283A;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 6px #0D1018;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 460px) {
+      body { background: var(--bg); }
+      .phone-shell {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .status-bar { display: none !important; }
+    }
+
+    /* Subtle iOS status bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 26px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .status-notch {
+      width: 96px;
+      height: 24px;
+      background: #000;
+      border-radius: 999px;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.9;
+    }
+
+    /* Scrollable content area */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 18px 96px;
+      scrollbar-width: none;
+    }
+    .app-main::-webkit-scrollbar { display: none; }
+
+    .tab-view { display: none; animation: fadeIn 0.18s ease-out; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .view-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Subject Picker Pill */
+    .subject-picker-wrap { position: relative; margin-bottom: 12px; }
+    .subject-pill {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .subject-pill:hover { border-color: #2C344A; background: var(--card-elev); }
+    .subject-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .subject-pill-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subject-pill-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: block;
+      text-align: left;
+      margin-top: 1px;
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #151924;
+      border: 1px solid #2A3147;
+      border-radius: 16px;
+      padding: 6px;
+      z-index: 50;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .dropdown-menu.open { display: block; animation: fadeIn 0.12s ease-out; }
+    .dropdown-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .dropdown-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .dropdown-item.selected { background: rgba(59, 130, 246, 0.14); color: #93C5FD; }
+    .dropdown-item-left { display: flex; align-items: center; gap: 10px; }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 5px 6px; }
+    .dropdown-add { color: var(--blue); font-weight: 600; }
+
+    /* Main Timer Card */
+    .timer-card {
+      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.09), transparent 62%), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      margin-bottom: 12px;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    }
+    .timer-card.running {
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 32px rgba(59, 130, 246, 0.09);
+    }
+    .timer-card.break-mode {
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 65%), var(--card);
+      border-color: rgba(245, 158, 11, 0.48);
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.1);
+    }
+    .timer-card.break-done {
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 65%), var(--card);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim);
+      margin-bottom: 14px;
+    }
+    .mode-badge .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .timer-card.running .mode-badge {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93C5FD;
+    }
+    .timer-card.running .pulse-dot {
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue);
+      animation: pulse 1.5s infinite;
+    }
+    .timer-card.break-mode .mode-badge {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FCD34D;
+    }
+    .timer-card.break-mode .pulse-dot {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      animation: pulse 1.5s infinite;
+    }
+    .timer-card.break-done .mode-badge {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+    }
+    .timer-card.break-done .pulse-dot {
+      background: var(--green);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .timer-display {
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .timer-subtext {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 17px;
+      margin-bottom: 18px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 20px var(--blue-glow); }
+    .btn-primary:hover:not(:disabled) { background: #2563EB; }
+    .btn-pause { background: #1E293B; color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .btn-green { background: var(--green); color: #052E16; font-weight: 700; box-shadow: 0 6px 20px var(--green-glow); }
+    .btn-green:hover:not(:disabled) { background: #059669; color: #fff; }
+    .btn-amber { background: var(--amber); color: #1C1917; font-weight: 700; }
+    .btn-ghost { background: var(--card-elev); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { border-color: #2E364D; }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.25); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; flex: 0 0 auto; }
+
+    /* Break Buttons */
+    .break-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .break-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: var(--font);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .break-btn:hover { border-color: rgba(245, 158, 11, 0.45); background: var(--card-elev); }
+    .break-btn:active { transform: scale(0.98); }
+    .break-btn-title { font-size: 13px; font-weight: 600; display: block; text-align: left; }
+    .break-btn-sub { font-size: 11px; color: var(--text-muted); display: block; text-align: left; margin-top: 2px; }
+    .break-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.13);
+      color: #FBBF24;
+    }
+    .break-pill.teal {
+      background: rgba(20, 184, 166, 0.14);
+      color: #2DD4BF;
+    }
+
+    /* Break Banner */
+    .break-banner {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .break-banner.show { display: flex; }
+    .break-banner-text { font-size: 13px; font-weight: 600; color: #6EE7B7; }
+
+    /* Today's Log */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; }
+    .section-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .log-list { display: flex; flex-direction: column; gap: 8px; }
+    .log-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .log-item:hover { border-color: #2C344A; background: var(--card-elev); }
+    .log-item:active { transform: scale(0.99); }
+    .log-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .log-left .color-dot { margin-top: 5px; }
+    .log-subj { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-note { font-size: 12px; color: var(--text-dim); margin-top: 2px; word-break: break-word; }
+    .log-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .log-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .log-dur { font-size: 14px; font-weight: 700; color: var(--text); }
+    .log-chevron { color: var(--text-muted); opacity: 0.7; }
+    .head-actions { display: flex; align-items: center; gap: 8px; }
+    .manual-pill {
+      background: rgba(59, 130, 246, 0.13);
+      color: #93C5FD;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .manual-pill:hover { background: rgba(59, 130, 246, 0.22); }
+    .manual-pill:active { transform: scale(0.96); }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    /* Stats Tab */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 4px 0 2px;
+    }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Stacked Bar Chart */
+    .chart-wrap { position: relative; padding-top: 8px; }
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      height: 150px;
+      align-items: end;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .bar-stack {
+      width: 100%;
+      max-width: 28px;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 6px 6px 3px 3px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.03);
+      min-height: 4px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .bar-col:hover .bar-stack { transform: scaleY(1.03); }
+    .bar-col.selected .bar-stack { outline: 2px solid #fff; outline-offset: 2px; }
+    .bar-seg { width: 100%; transition: height 0.25s ease; }
+    .bar-labels {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-top: 7px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .bar-labels span.active { color: var(--blue); }
+    .week-inspector {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .inspector-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Subject Distribution */
+    .dist-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #1A1F2E;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+    .dist-seg { height: 100%; transition: width 0.3s ease; }
+    .dist-list { display: flex; flex-direction: column; gap: 10px; }
+    .dist-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .dist-row-name { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+    .dist-row-val { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+    .mini-track { height: 5px; background: #1A1F2E; border-radius: 999px; overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 999px; }
+
+    /* Milestone Progress */
+    .milestone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .milestone-hrs { font-size: 26px; font-weight: 700; color: var(--text); }
+    .milestone-next { font-size: 12px; color: var(--green); font-weight: 600; }
+    .progress-track {
+      height: 10px;
+      background: #1A1F2E;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .milestone-sub { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
+
+    /* 12-Week Heatmap */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .heat-col { display: flex; flex-direction: column; gap: 4px; }
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: #191E2B;
+    }
+    .heat-l1 { background: rgba(16, 185, 129, 0.25); }
+    .heat-l2 { background: rgba(16, 185, 129, 0.5); }
+    .heat-l3 { background: rgba(16, 185, 129, 0.78); }
+    .heat-l4 { background: #10B981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.35); }
+    .heat-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .heat-legend { display: flex; align-items: center; gap: 4px; }
+    .heat-legend span { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Subjects Tab */
+    .subj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .subj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .subj-name-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .subj-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subj-hours {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .subj-note-input {
+      width: 100%;
+      background: #0D1018;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text-dim);
+      font-family: var(--font);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .subj-note-input:focus { border-color: var(--blue); color: var(--text); }
+    .subj-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+    .text-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      background: rgba(13, 16, 24, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px 16px;
+      z-index: 40;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .tab-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .tab-btn.active { color: var(--blue); }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 5, 10, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.14s ease-out; }
+    .modal-sheet {
+      width: 100%;
+      background: #141824;
+      border: 1px solid #283046;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+    .field-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      background: #0B0E16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 12px;
+      color-scheme: dark;
+    }
+    .input:focus { border-color: var(--blue); }
+    .duration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .input-unit-wrap {
+      position: relative;
+    }
+    .input-unit-wrap .input { padding-right: 36px; }
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .swatch.selected { border-color: #fff; transform: scale(1.12); }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #1C2233;
+      border: 1px solid #2F3954;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 95;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <!-- iOS Status Bar -->
+    <div class="status-bar">
+      <span id="clockTime" class="tabular">9:41</span>
+      <div class="status-notch"></div>
+      <div class="status-icons">
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="1"/><rect x="4" y="5" width="2.5" height="6" rx="1"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1"/><rect x="12" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="21" height="11" viewBox="0 0 21 11" fill="none"><rect x="0.7" y="0.7" width="17.6" height="9.6" rx="2.5" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="2.5" width="12.5" height="6" rx="1.2" fill="currentColor"/><rect x="19.3" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <div id="toast" class="toast">Saved</div>
+
+    <!-- Main Scroll Area -->
+    <main class="app-main">
+      <!-- TAB 1: TIMER -->
+      <section id="tab-timer" class="tab-view active">
+        <div class="view-header">
+          <h1 class="view-title">Focus</h1>
+          <span id="todayChip" class="section-badge tabular">Today: 0m</span>
+        </div>
+
+        <!-- Subject Picker -->
+        <div class="subject-picker-wrap">
+          <button id="subjectPill" class="subject-pill" type="button">
+            <span class="subject-pill-left">
+              <span id="activeDot" class="color-dot"></span>
+              <span>
+                <span id="activeSubjectName" class="subject-pill-name">Select Subject</span>
+                <span id="activeSubjectNote" class="subject-pill-sub"></span>
+              </span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="subjectDropdown" class="dropdown-menu"></div>
+        </div>
+
+        <!-- Break Complete Banner -->
+        <div id="breakDoneBanner" class="break-banner">
+          <span class="break-banner-text">Break complete — ready to focus!</span>
+          <button id="bannerResumeBtn" class="btn btn-green btn-sm" type="button">Resume</button>
+        </div>
+
+        <!-- Main Timer Card -->
+        <div id="timerCard" class="timer-card">
+          <div class="mode-badge">
+            <span class="pulse-dot"></span>
+            <span id="modeLabel">Ready to Focus</span>
+          </div>
+          <div id="timerDisplay" class="timer-display tabular">00:00:00</div>
+          <div id="timerSubtext" class="timer-subtext">Counts up freely — log whenever you finish</div>
+
+          <!-- Study Controls -->
+          <div id="studyControls" class="btn-row">
+            <button id="startPauseBtn" class="btn btn-primary" type="button">Start Focus</button>
+            <button id="finishBtn" class="btn btn-green" type="button" disabled>Finish &amp; Log</button>
+          </div>
+
+          <!-- Break Controls -->
+          <div id="breakControls" class="btn-row" style="display:none;">
+            <button id="addTwoMinBtn" class="btn btn-ghost" type="button" style="flex:0.6;">+2 min</button>
+            <button id="endBreakBtn" class="btn btn-green" type="button" style="flex:1.4;">End Break &amp; Resume</button>
+          </div>
+        </div>
+
+        <!-- Break Triggers -->
+        <div class="break-row">
+          <button id="smallBreakBtn" class="break-btn" type="button">
+            <span>
+              <span class="break-btn-title">Small Break</span>
+              <span class="break-btn-sub">Quick recharge</span>
+            </span>
+            <span class="break-pill tabular">5m</span>
+          </button>
+          <button id="longBreakBtn" class="break-btn" type="button">
+            <span>
+              <span class="break-btn-title">Long Break</span>
+              <span class="break-btn-sub">Deep reset</span>
+            </span>
+            <span class="break-pill teal tabular">20m</span>
+          </button>
+        </div>
+
+        <!-- Today's Study Log -->
+        <div class="section-head">
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="section-title">Today's Log</span>
+            <span id="todayLogTotal" class="tabular" style="font-size:12px;color:var(--text-muted);font-weight:600;">0 sessions</span>
+          </div>
+          <button id="manualEntryTimerBtn" class="manual-pill" type="button">+ Manual Entry</button>
+        </div>
+        <div id="todayLogList" class="log-list"></div>
+      </section>
+
+      <!-- TAB 2: STATS -->
+      <section id="tab-stats" class="tab-view">
+        <div class="view-header">
+          <h1 class="view-title">Stats</h1>
+          <div class="head-actions">
+            <button id="manualEntryStatsBtn" class="manual-pill" type="button">+ Manual</button>
+            <button id="demoToggleBtn" class="btn btn-ghost btn-sm" type="button">Load Sample Data</button>
+          </div>
+        </div>
+
+        <!-- Today & This Week -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="card-label">Today</div>
+            <div id="statTodayTime" class="kpi-val tabular" style="color:var(--blue);">0m</div>
+            <div id="statTodayCount" class="kpi-sub">0 sessions</div>
+          </div>
+          <div class="kpi-card">
+            <div class="card-label">This Week</div>
+            <div id="statWeekTime" class="kpi-val tabular" style="color:var(--green);">0m</div>
+            <div id="statWeekCount" class="kpi-sub">Mon–Sun • 0 sessions</div>
+          </div>
+        </div>
+
+        <!-- Weekly Stacked Bar Chart -->
+        <div class="card">
+          <div class="card-label">
+            <span>Weekly Hours (Last 8 Weeks)</span>
+            <span id="chartMaxLabel" class="tabular">0h max</span>
+          </div>
+          <div class="chart-wrap">
+            <div id="weeklyBarChart" class="bar-chart"></div>
+            <div id="weeklyBarLabels" class="bar-labels"></div>
+            <div id="weekInspector" class="week-inspector"></div>
+          </div>
+        </div>
+
+        <!-- Hours per Subject -->
+        <div class="card">
+          <div class="card-label">
+            <span>Hours per Subject</span>
+            <span id="distTotalLabel" class="tabular">All-Time</span>
+          </div>
+          <div id="distBar" class="dist-bar"></div>
+          <div id="distList" class="dist-list"></div>
+        </div>
+
+        <!-- All-Time Milestone -->
+        <div class="card">
+          <div class="card-label">All-Time Deep Work Vault</div>
+          <div class="milestone-top">
+            <span id="allTimeHours" class="milestone-hrs tabular">0.0h</span>
+            <span id="nextMilestoneLabel" class="milestone-next tabular">Next: 10h</span>
+          </div>
+          <div class="progress-track">
+            <div id="milestoneFill" class="progress-fill" style="width:0%;"></div>
+          </div>
+          <div class="milestone-sub">
+            <span id="milestoneRank">Getting Started</span>
+            <span id="milestonePct" class="tabular">0%</span>
+          </div>
+        </div>
+
+        <!-- 2x2 Totals Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="card-label">Total Sessions</div>
+            <div id="statTotalSessions" class="kpi-val tabular">0</div>
+            <div class="kpi-sub">Logged all-time</div>
+          </div>
+          <div class="kpi-card">
+            <div class="card-label">Avg Session</div>
+            <div id="statAvgSession" class="kpi-val tabular">0m</div>
+            <div class="kpi-sub">Mean focus block</div>
+          </div>
+          <div class="kpi-card">
+            <div class="card-label">Longest Session</div>
+            <div id="statLongestSession" class="kpi-val tabular">0m</div>
+            <div id="statLongestSub" class="kpi-sub">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="card-label">Best Day</div>
+            <div id="statBestDay" class="kpi-val" style="font-size:20px;">—</div>
+            <div id="statBestDaySub" class="kpi-sub">Most productive</div>
+          </div>
+        </div>
+
+        <!-- 12-Week Heatmap -->
+        <div class="card">
+          <div class="card-label">
+            <span>12-Week Consistency</span>
+            <span id="streakBadge" style="color:var(--green);" class="tabular">0d streak</span>
+          </div>
+          <div id="heatmapGrid" class="heatmap-grid"></div>
+          <div class="heat-footer">
+            <span>Mon–Sun (12 weeks)</span>
+            <div class="heat-legend">
+              <span></span>
+              <span style="background:#191E2B;"></span>
+              <span class="heat-l1"></span>
+              <span class="heat-l2"></span>
+              <span class="heat-l3"></span>
+              <span class="heat-l4"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Sessions History (Tappable to Edit) -->
+        <div class="section-head" style="margin-top:14px;">
+          <span class="section-title">Recent Sessions</span>
+          <span style="font-size:11px;color:var(--text-muted);">Tap any session to edit</span>
+        </div>
+        <div id="recentHistoryList" class="log-list"></div>
+      </section>
+
+      <!-- TAB 3: SUBJECTS -->
+      <section id="tab-subjects" class="tab-view">
+        <div class="view-header">
+          <h1 class="view-title">Subjects</h1>
+          <button id="newSubjectBtn" class="btn btn-primary btn-sm" type="button">+ New</button>
+        </div>
+
+        <div id="subjectsList"></div>
+
+        <div id="archivedSection" style="display:none;margin-top:16px;">
+          <div class="card-label" style="padding:0 4px;">Archived</div>
+          <div id="archivedList"></div>
+        </div>
+
+        <!-- Backup & Settings -->
+        <div class="card" style="margin-top:18px;">
+          <div class="card-label">Data &amp; JSON Backup</div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button id="exportJsonBtn" class="btn btn-ghost btn-sm" style="flex:1;" type="button">Export JSON</button>
+            <button id="importJsonBtn" class="btn btn-ghost btn-sm" style="flex:1;" type="button">Import JSON</button>
+            <input id="importFileInput" type="file" accept="application/json" style="display:none;" />
+          </div>
+          <button id="resetAllBtn" class="btn btn-danger btn-sm" style="width:100%;" type="button">Reset All Data</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="timer" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+        <span>Timer</span>
+      </button>
+      <button class="tab-btn" data-tab="stats" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Stats</span>
+      </button>
+      <button class="tab-btn" data-tab="subjects" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Subjects</span>
+      </button>
+    </nav>
+
+    <!-- Finish & Log Session Modal -->
+    <div id="logModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-title">Log Study Session</div>
+        <div id="logModalSummary" style="font-size:13px;color:var(--text-dim);margin-bottom:12px;"></div>
+        <label class="field-label" for="sessionNoteInput">Optional Session Note</label>
+        <input id="sessionNoteInput" class="input" type="text" placeholder="e.g., Lecture 6 summary, script debugging..." maxlength="120" />
+        <div class="btn-row">
+          <button id="cancelLogBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="confirmLogBtn" class="btn btn-green" type="button">Save Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Subject Modal -->
+    <div id="subjectModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div id="subjectModalTitle" class="modal-title">New Subject</div>
+        <label class="field-label" for="subjNameInput">Name</label>
+        <input id="subjNameInput" class="input" type="text" placeholder="e.g., Thermodynamics" maxlength="48" />
+        <label class="field-label">Color Tag</label>
+        <div id="swatchRow" class="swatch-row"></div>
+        <label class="field-label" for="subjNoteModalInput">Pinned Note / Goal</label>
+        <input id="subjNoteModalInput" class="input" type="text" placeholder="e.g., Exam prep — focus on past papers" maxlength="120" />
+        <div class="btn-row">
+          <button id="cancelSubjBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="saveSubjBtn" class="btn btn-primary" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Entry / Edit Session Modal -->
+    <div id="sessionEditorModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div id="sessionEditorTitle" class="modal-title">Log Manual Session</div>
+        <label class="field-label" for="editSessionSubject">Subject / Project</label>
+        <select id="editSessionSubject" class="input"></select>
+        <label class="field-label" for="editSessionDate">Date</label>
+        <input id="editSessionDate" class="input tabular" type="date" />
+        <label class="field-label">Duration</label>
+        <div class="duration-grid">
+          <div class="input-unit-wrap">
+            <input id="editSessionHours" class="input tabular" type="number" min="0" max="24" step="1" placeholder="0" />
+            <span class="input-unit">hr</span>
+          </div>
+          <div class="input-unit-wrap">
+            <input id="editSessionMins" class="input tabular" type="number" min="0" max="59" step="1" placeholder="45" />
+            <span class="input-unit">min</span>
+          </div>
+        </div>
+        <label class="field-label" for="editSessionNote">Optional Note</label>
+        <input id="editSessionNote" class="input" type="text" placeholder="e.g., Past paper review, lab report..." maxlength="120" />
+        <div class="btn-row">
+          <button id="cancelSessionEditorBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="saveSessionEditorBtn" class="btn btn-green" type="button">Save Session</button>
+        </div>
+        <button id="deleteSessionEditorBtn" class="btn btn-danger btn-sm" style="width:100%;margin-top:10px;display:none;" type="button">Delete Session</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'focus_study_timer_v1';
+      const COLORS = ['#3B82F6', '#A855F7', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#EF4444', '#6366F1'];
+      const DEFAULT_SUBJECTS = [
+        { id: 'mat-synth', name: 'Material Synthesis', color: '#3B82F6', note: 'Lab protocols & crystal growth notes', archived: false },
+        { id: 'comp-lab', name: 'Computational Thinking Lab', color: '#A855F7', note: 'Weekly algorithms & Python assignments', archived: false },
+        { id: 'wind-eng', name: 'Wind Energy', color: '#06B6D4', note: 'Blade aerodynamics & BEM theory', archived: false },
+        { id: 'fluid-img', name: 'Imaging in Fluid Dynamics', color: '#10B981', note: 'PIV processing & optical diagnostics', archived: false },
+        { id: 'german-a2', name: 'German A2', color: '#F59E0B', note: 'Daily vocab & grammar drills', archived: false },
+        { id: 'side-proj', name: 'Side Projects / Coding', color: '#EC4899', note: 'SwiftUI app prototype & tooling', archived: false }
+      ];
+
+      const MILESTONES = [
+        { h: 10, rank: 'Focus Initiate' },
+        { h: 50, rank: 'Consistent Scholar' },
+        { h: 100, rank: 'Centurion of Focus' },
+        { h: 250, rank: 'Deep Work Specialist' },
+        { h: 500, rank: 'Deep Work Master' },
+        { h: 1000, rank: 'Grandmaster' }
+      ];
+
+      // --- State ---
+      let state = loadState();
+      let selectedWeekIdx = 7; // 0..7 (7 = current week)
+      let editingSubjectId = null;
+      let editingSessionId = null;
+      let pickedColor = COLORS[0];
+      let tickHandle = null;
+
+      function defaultState() {
+        return {
+          subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+          sessions: [],
+          activeSubjectId: DEFAULT_SUBJECTS[0].id,
+          isDemoData: false,
+          timer: {
+            mode: 'study', // 'study' | 'break'
+            studyRunning: false,
+            studyElapsedMs: 0,
+            studyLastStart: null,
+            breakLabel: '',
+            breakEndAt: null,
+            breakRemainingMs: 0,
+            breakDone: false
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : base.subjects,
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            timer: { ...base.timer, ...(parsed.timer || {}) }
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      // --- Helpers ---
+      const $ = id => document.getElementById(id);
+      const pad = n => String(Math.floor(n)).padStart(2, '0');
+
+      function fmtHMS(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+      }
+
+      function fmtMS(totalSec) {
+        const s = Math.max(0, Math.ceil(totalSec));
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        return `${pad(m)}:${pad(sec)}`;
+      }
+
+      function fmtHuman(totalSec) {
+        const mins = Math.round(totalSec / 60);
+        if (mins < 60) return `${mins}m`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m ? `${h}h ${m}m` : `${h}h`;
+      }
+
+      function fmtHoursDec(totalSec) {
+        return (totalSec / 3600).toFixed(1) + 'h';
+      }
+
+      function startOfDay(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function startOfIsoWeek(date) {
+        const d = startOfDay(date);
+        const day = (d.getDay() + 6) % 7; // Mon = 0 .. Sun = 6
+        d.setDate(d.getDate() - day);
+        return d;
+      }
+
+      function dateKey(date) {
+        const d = new Date(date);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function getSubject(id) {
+        return state.subjects.find(s => s.id === id) || state.subjects[0];
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.14);
+            osc.stop(ctx.currentTime + i * 0.14 + 0.48);
+          });
+        } catch {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      // --- Timer Logic ---
+      function getStudyElapsedMs() {
+        const t = state.timer;
+        if (t.studyRunning && t.studyLastStart) {
+          return t.studyElapsedMs + (Date.now() - t.studyLastStart);
+        }
+        return t.studyElapsedMs;
+      }
+
+      function getBreakRemainingMs() {
+        const t = state.timer;
+        if (t.mode !== 'break') return 0;
+        if (t.breakDone) return 0;
+        if (t.breakEndAt) return Math.max(0, t.breakEndAt - Date.now());
+        return t.breakRemainingMs;
+      }
+
+      function pauseStudyInternal() {
+        const t = state.timer;
+        if (t.studyRunning) {
+          t.studyElapsedMs = getStudyElapsedMs();
+          t.studyRunning = false;
+          t.studyLastStart = null;
+        }
+      }
+
+      function startStudyInternal() {
+        const t = state.timer;
+        t.mode = 'study';
+        t.breakEndAt = null;
+        t.breakDone = false;
+        if (!t.studyRunning) {
+          t.studyRunning = true;
+          t.studyLastStart = Date.now();
+        }
+        saveState();
+        renderTimer();
+      }
+
+      function toggleStartPause() {
+        const t = state.timer;
+        if (t.mode === 'break') return;
+        if (t.studyRunning) {
+          pauseStudyInternal();
+        } else {
+          t.studyRunning = true;
+          t.studyLastStart = Date.now();
+        }
+        saveState();
+        renderTimer();
+      }
+
+      function startBreak(minutes, label) {
+        pauseStudyInternal();
+        const t = state.timer;
+        t.mode = 'break';
+        t.breakLabel = label;
+        t.breakDone = false;
+        t.breakEndAt = Date.now() + minutes * 60 * 1000;
+        t.breakRemainingMs = minutes * 60 * 1000;
+        saveState();
+        renderTimer();
+        showToast(`${label} started (${minutes}m)`);
+      }
+
+      function addTwoMinBreak() {
+        const t = state.timer;
+        if (t.mode !== 'break') return;
+        const base = t.breakDone ? Date.now() : (t.breakEndAt || Date.now());
+        t.breakEndAt = base + 2 * 60 * 1000;
+        t.breakDone = false;
+        saveState();
+        renderTimer();
+        showToast('+2 min added to break');
+      }
+
+      function endBreakAndResume() {
+        startStudyInternal();
+        showToast('Back to deep work');
+      }
+
+      function openLogModal() {
+        const elapsedSec = Math.floor(getStudyElapsedMs() / 1000);
+        if (elapsedSec < 1) return;
+        pauseStudyInternal();
+        saveState();
+        renderTimer();
+        const subj = getSubject(state.activeSubjectId);
+        $('logModalSummary').innerHTML = `Logging <strong style="color:var(--green);" class="tabular">${fmtHMS(elapsedSec)}</strong> to <strong style="color:${subj.color};">${escapeHtml(subj.name)}</strong>`;
+        $('sessionNoteInput').value = '';
+        $('logModal').classList.add('open');
+        setTimeout(() => $('sessionNoteInput').focus(), 60);
+      }
+
+      function confirmLogSession() {
+        const elapsedSec = Math.max(1, Math.floor(getStudyElapsedMs() / 1000));
+        const now = Date.now();
+        const note = $('sessionNoteInput').value.trim();
+        state.sessions.unshift({
+          id: 's_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          subjectId: state.activeSubjectId,
+          startTime: now - elapsedSec * 1000,
+          endTime: now,
+          durationSec: elapsedSec,
+          note
+        });
+        state.timer.studyElapsedMs = 0;
+        state.timer.studyRunning = false;
+        state.timer.studyLastStart = null;
+        saveState();
+        $('logModal').classList.remove('open');
+        renderAll();
+        showToast(`Logged ${fmtHuman(elapsedSec)} session`);
+      }
+
+      function tick() {
+        // Update status bar clock
+        const now = new Date();
+        $('clockTime').textContent = `${now.getHours()}:${pad(now.getMinutes())}`;
+
+        const t = state.timer;
+        if (t.mode === 'study') {
+          if (t.studyRunning) {
+            $('timerDisplay').textContent = fmtHMS(getStudyElapsedMs() / 1000);
+            $('finishBtn').disabled = getStudyElapsedMs() < 1000;
+          }
+        } else if (t.mode === 'break' && !t.breakDone) {
+          const rem = getBreakRemainingMs();
+          if (rem <= 0) {
+            t.breakDone = true;
+            t.breakRemainingMs = 0;
+            saveState();
+            playChime();
+            renderTimer();
+          } else {
+            $('timerDisplay').textContent = fmtMS(rem / 1000);
+          }
+        }
+      }
+
+      // --- Render: Timer Tab ---
+      function renderSubjectPicker() {
+        const activeSubjs = state.subjects.filter(s => !s.archived);
+        let current = activeSubjs.find(s => s.id === state.activeSubjectId) || activeSubjs[0] || state.subjects[0];
+        if (current && current.id !== state.activeSubjectId) {
+          state.activeSubjectId = current.id;
+          saveState();
+        }
+        if (current) {
+          $('activeDot').style.background = current.color;
+          $('activeSubjectName').textContent = current.name;
+          $('activeSubjectNote').textContent = current.note || 'Tap to switch subject';
+        }
+
+        const dd = $('subjectDropdown');
+        dd.innerHTML = activeSubjs.map(s => `
+          <button class="dropdown-item ${s.id === state.activeSubjectId ? 'selected' : ''}" data-pick-subj="${s.id}" type="button">
+            <span class="dropdown-item-left">
+              <span class="color-dot" style="background:${s.color};"></span>
+              <span>${escapeHtml(s.name)}</span>
+            </span>
+            ${s.id === state.activeSubjectId ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </button>
+        `).join('') + `
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item dropdown-add" id="quickAddSubjBtn" type="button">
+            <span class="dropdown-item-left">+ Add New Subject</span>
+          </button>
+        `;
+
+        dd.querySelectorAll('[data-pick-subj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeSubjectId = btn.dataset.pickSubj;
+            saveState();
+            dd.classList.remove('open');
+            renderSubjectPicker();
+          });
+        });
+        const addBtn = $('quickAddSubjBtn');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => {
+            dd.classList.remove('open');
+            openSubjectModal(null);
+          });
+        }
+      }
+
+      function renderTimer() {
+        const t = state.timer;
+        const card = $('timerCard');
+        const banner = $('breakDoneBanner');
+        card.classList.remove('running', 'break-mode', 'break-done');
+        banner.classList.remove('show');
+
+        if (t.mode === 'break') {
+          $('studyControls').style.display = 'none';
+          $('breakControls').style.display = 'flex';
+          const rem = getBreakRemainingMs();
+          if (t.breakDone || rem <= 0) {
+            card.classList.add('break-done');
+            banner.classList.add('show');
+            $('modeLabel').textContent = `${t.breakLabel} Complete`;
+            $('timerDisplay').textContent = '00:00';
+            $('timerSubtext').textContent = `Study stopwatch paused at ${fmtHMS(getStudyElapsedMs() / 1000)}`;
+          } else {
+            card.classList.add('break-mode');
+            $('modeLabel').textContent = t.breakLabel || 'Break Mode';
+            $('timerDisplay').textContent = fmtMS(rem / 1000);
+            $('timerSubtext').textContent = `Study paused at ${fmtHMS(getStudyElapsedMs() / 1000)} • Tap Resume anytime`;
+          }
+        } else {
+          $('studyControls').style.display = 'flex';
+          $('breakControls').style.display = 'none';
+          const elapsedMs = getStudyElapsedMs();
+          $('timerDisplay').textContent = fmtHMS(elapsedMs / 1000);
+          $('finishBtn').disabled = elapsedMs < 1000;
+
+          if (t.studyRunning) {
+            card.classList.add('running');
+            $('modeLabel').textContent = 'Deep Work Active';
+            $('timerSubtext').textContent = 'Locked in — stopwatch counting up';
+            $('startPauseBtn').textContent = 'Pause';
+            $('startPauseBtn').className = 'btn btn-pause';
+          } else if (elapsedMs > 0) {
+            $('modeLabel').textContent = 'Paused';
+            $('timerSubtext').textContent = 'Resume or finish & log this block';
+            $('startPauseBtn').textContent = 'Resume';
+            $('startPauseBtn').className = 'btn btn-primary';
+          } else {
+            $('modeLabel').textContent = 'Ready to Focus';
+            $('timerSubtext').textContent = 'Counts up freely — log whenever you finish';
+            $('startPauseBtn').textContent = 'Start Focus';
+            $('startPauseBtn').className = 'btn btn-primary';
+          }
+        }
+      }
+
+      function renderSessionCard(s, showDate) {
+        const subj = getSubject(s.subjectId);
+        const dt = new Date(s.endTime);
+        const timeStr = showDate
+          ? `${dt.toLocaleDateString([], { month: 'short', day: 'numeric' })} • ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+          : dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="log-item" data-edit-session="${s.id}" role="button" tabindex="0" title="Tap to edit session">
+            <div class="log-left">
+              <span class="color-dot" style="background:${subj.color};"></span>
+              <div style="min-width:0;">
+                <div class="log-subj">${escapeHtml(subj.name)}</div>
+                ${s.note ? `<div class="log-note">${escapeHtml(s.note)}</div>` : ''}
+                <div class="log-time">${timeStr}</div>
+              </div>
+            </div>
+            <div class="log-right">
+              <span class="log-dur tabular">${fmtHuman(s.durationSec)}</span>
+              <svg class="log-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindSessionCardClicks(container) {
+        container.querySelectorAll('[data-edit-session]').forEach(el => {
+          el.addEventListener('click', () => openSessionEditor(el.dataset.editSession));
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openSessionEditor(el.dataset.editSession);
+            }
+          });
+        });
+      }
+
+      function renderTodayLog() {
+        const todayStr = dateKey(new Date());
+        const todaySessions = state.sessions
+          .filter(s => dateKey(s.endTime) === todayStr)
+          .sort((a, b) => b.endTime - a.endTime);
+
+        const totalSec = todaySessions.reduce((acc, s) => acc + s.durationSec, 0);
+        $('todayChip').textContent = `Today: ${fmtHuman(totalSec)}`;
+        $('todayLogTotal').textContent = `${todaySessions.length} session${todaySessions.length === 1 ? '' : 's'} • ${fmtHuman(totalSec)}`;
+
+        const list = $('todayLogList');
+        if (!todaySessions.length) {
+          list.innerHTML = `<div class="empty-state">No sessions logged today yet.<br/>Hit <strong>Start Focus</strong> or tap <strong>+ Manual Entry</strong>.</div>`;
+          return;
+        }
+
+        list.innerHTML = todaySessions.map(s => renderSessionCard(s, false)).join('');
+        bindSessionCardClicks(list);
+      }
+
+      function renderRecentHistory() {
+        const list = $('recentHistoryList');
+        const recent = [...state.sessions].sort((a, b) => b.endTime - a.endTime).slice(0, 12);
+        if (!recent.length) {
+          list.innerHTML = `<div class="empty-state">No study sessions logged yet.</div>`;
+          return;
+        }
+        list.innerHTML = recent.map(s => renderSessionCard(s, true)).join('');
+        bindSessionCardClicks(list);
+      }
+
+      // --- Manual Entry & Edit Session Modal ---
+      function openSessionEditor(sessionId = null) {
+        editingSessionId = sessionId;
+        const sess = sessionId ? state.sessions.find(s => s.id === sessionId) : null;
+        const activeSubjs = state.subjects.filter(s => !s.archived || (sess && s.id === sess.subjectId));
+
+        const sel = $('editSessionSubject');
+        sel.innerHTML = activeSubjs.map(s =>
+          `<option value="${s.id}">${escapeHtml(s.name)}</option>`
+        ).join('');
+
+        if (sess) {
+          $('sessionEditorTitle').textContent = 'Edit Session';
+          $('saveSessionEditorBtn').textContent = 'Save Changes';
+          $('deleteSessionEditorBtn').style.display = 'inline-flex';
+          sel.value = sess.subjectId;
+          $('editSessionDate').value = dateKey(sess.endTime);
+          const totalMins = Math.max(1, Math.round(sess.durationSec / 60));
+          $('editSessionHours').value = Math.floor(totalMins / 60);
+          $('editSessionMins').value = totalMins % 60;
+          $('editSessionNote').value = sess.note || '';
+        } else {
+          $('sessionEditorTitle').textContent = 'Log Manual Session';
+          $('saveSessionEditorBtn').textContent = 'Save Session';
+          $('deleteSessionEditorBtn').style.display = 'none';
+          sel.value = state.activeSubjectId;
+          $('editSessionDate').value = dateKey(new Date());
+          $('editSessionHours').value = 0;
+          $('editSessionMins').value = 45;
+          $('editSessionNote').value = '';
+        }
+
+        $('sessionEditorModal').classList.add('open');
+      }
+
+      function saveSessionEditor() {
+        const subjectId = $('editSessionSubject').value || state.activeSubjectId;
+        const dateStr = $('editSessionDate').value || dateKey(new Date());
+        const hrs = Math.max(0, parseInt($('editSessionHours').value, 10) || 0);
+        const mins = Math.max(0, parseInt($('editSessionMins').value, 10) || 0);
+        const totalMins = hrs * 60 + mins;
+        if (totalMins < 1) {
+          showToast('Enter at least 1 minute');
+          return;
+        }
+        const durationSec = totalMins * 60;
+        const note = $('editSessionNote').value.trim();
+
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const todayStr = dateKey(new Date());
+        let endTime;
+
+        if (editingSessionId) {
+          const existing = state.sessions.find(s => s.id === editingSessionId);
+          if (!existing) return;
+          if (dateKey(existing.endTime) === dateStr) {
+            endTime = existing.endTime;
+          } else {
+            const orig = new Date(existing.endTime);
+            endTime = new Date(y, m - 1, d, orig.getHours(), orig.getMinutes(), 0, 0).getTime();
+          }
+          existing.subjectId = subjectId;
+          existing.durationSec = durationSec;
+          existing.endTime = endTime;
+          existing.startTime = endTime - durationSec * 1000;
+          existing.note = note;
+          showToast('Session updated');
+        } else {
+          if (dateStr === todayStr) {
+            endTime = Date.now();
+          } else {
+            endTime = new Date(y, m - 1, d, 12, 0, 0, 0).getTime();
+          }
+          state.sessions.unshift({
+            id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            subjectId,
+            startTime: endTime - durationSec * 1000,
+            endTime,
+            durationSec,
+            note
+          });
+          showToast(`Logged ${fmtHuman(durationSec)} session`);
+        }
+
+        saveState();
+        $('sessionEditorModal').classList.remove('open');
+        editingSessionId = null;
+        renderAll();
+      }
+
+      function deleteEditedSession() {
+        if (!editingSessionId) return;
+        state.sessions = state.sessions.filter(s => s.id !== editingSessionId);
+        saveState();
+        $('sessionEditorModal').classList.remove('open');
+        editingSessionId = null;
+        renderAll();
+        showToast('Session deleted');
+      }
+
+      // --- Render: Stats Tab ---
+      function renderStats() {
+        $('demoToggleBtn').textContent = state.isDemoData ? 'Clean Slate' : 'Load Sample Data';
+
+        const now = new Date();
+        const todayStr = dateKey(now);
+        const weekStart = startOfIsoWeek(now).getTime();
+
+        const todaySess = state.sessions.filter(s => dateKey(s.endTime) === todayStr);
+        const weekSess = state.sessions.filter(s => s.endTime >= weekStart);
+
+        const todaySec = todaySess.reduce((a, s) => a + s.durationSec, 0);
+        const weekSec = weekSess.reduce((a, s) => a + s.durationSec, 0);
+
+        $('statTodayTime').textContent = fmtHuman(todaySec);
+        $('statTodayCount').textContent = `${todaySess.length} session${todaySess.length === 1 ? '' : 's'}`;
+        $('statWeekTime').textContent = fmtHuman(weekSec);
+        $('statWeekCount').textContent = `Mon–Sun • ${weekSess.length} session${weekSess.length === 1 ? '' : 's'}`;
+
+        renderWeeklyChart();
+        renderSubjectDistribution();
+        renderMilestonesAndHabits();
+        renderHeatmap();
+        renderRecentHistory();
+      }
+
+      function renderWeeklyChart() {
+        const curWeekStart = startOfIsoWeek(new Date());
+        const weeks = [];
+        for (let i = 7; i >= 0; i--) {
+          const ws = new Date(curWeekStart);
+          ws.setDate(ws.getDate() - i * 7);
+          const we = new Date(ws);
+          we.setDate(we.getDate() + 7);
+          const bySubj = {};
+          let totalSec = 0;
+          state.sessions.forEach(s => {
+            if (s.endTime >= ws.getTime() && s.endTime < we.getTime()) {
+              bySubj[s.subjectId] = (bySubj[s.subjectId] || 0) + s.durationSec;
+              totalSec += s.durationSec;
+            }
+          });
+          weeks.push({
+            label: i === 0 ? 'Now' : `W-${i}`,
+            range: `${ws.toLocaleDateString([], { month: 'short', day: 'numeric' })}`,
+            bySubj,
+            totalSec
+          });
+        }
+
+        const maxSec = Math.max(3600, ...weeks.map(w => w.totalSec));
+        $('chartMaxLabel').textContent = `${(maxSec / 3600).toFixed(1)}h max`;
+
+        const chartEl = $('weeklyBarChart');
+        const labelsEl = $('weeklyBarLabels');
+
+        chartEl.innerHTML = weeks.map((w, idx) => {
+          const totalPct = (w.totalSec / maxSec) * 100;
+          const segs = Object.entries(w.bySubj)
+            .sort((a, b) => b[1] - a[1])
+            .map(([sid, sec]) => {
+              const subj = getSubject(sid);
+              const hPct = w.totalSec ? (sec / w.totalSec) * 100 : 0;
+              return `<div class="bar-seg" style="height:${hPct}%;background:${subj.color};"></div>`;
+            }).join('');
+
+          return `
+            <div class="bar-col ${idx === selectedWeekIdx ? 'selected' : ''}" data-week-idx="${idx}">
+              <div class="bar-stack" style="height:${Math.max(3, totalPct)}%;">${segs}</div>
+            </div>
+          `;
+        }).join('');
+
+        labelsEl.innerHTML = weeks.map((w, idx) =>
+          `<span class="${idx === selectedWeekIdx ? 'active' : ''}">${w.label}</span>`
+        ).join('');
+
+        chartEl.querySelectorAll('[data-week-idx]').forEach(col => {
+          col.addEventListener('click', () => {
+            selectedWeekIdx = Number(col.dataset.weekIdx);
+            renderWeeklyChart();
+          });
+        });
+
+        const w = weeks[selectedWeekIdx];
+        const insp = $('weekInspector');
+        const entries = Object.entries(w.bySubj).sort((a, b) => b[1] - a[1]);
+        insp.innerHTML = `
+          <div class="inspector-head">
+            <span>${w.label === 'Now' ? 'This Week' : `Week of ${w.range}`}</span>
+            <span class="tabular" style="color:var(--blue);">${fmtHoursDec(w.totalSec)}</span>
+          </div>
+          <div class="inspector-chips">
+            ${entries.length ? entries.map(([sid, sec]) => {
+              const subj = getSubject(sid);
+              return `<span class="chip"><span class="color-dot" style="width:7px;height:7px;background:${subj.color};"></span>${escapeHtml(subj.name)}: <strong class="tabular" style="color:var(--text);">${fmtHoursDec(sec)}</strong></span>`;
+            }).join('') : `<span style="color:var(--text-muted);">No sessions recorded this week</span>`}
+          </div>
+        `;
+      }
+
+      function renderSubjectDistribution() {
+        const totals = {};
+        let grandSec = 0;
+        state.sessions.forEach(s => {
+          totals[s.subjectId] = (totals[s.subjectId] || 0) + s.durationSec;
+          grandSec += s.durationSec;
+        });
+
+        $('distTotalLabel').textContent = `${fmtHoursDec(grandSec)} total`;
+
+        const rows = state.subjects
+          .map(subj => ({ subj, sec: totals[subj.id] || 0 }))
+          .filter(r => r.sec > 0 || !r.subj.archived)
+          .sort((a, b) => b.sec - a.sec);
+
+        const bar = $('distBar');
+        bar.innerHTML = grandSec > 0
+          ? rows.filter(r => r.sec > 0).map(r => `<div class="dist-seg" style="width:${(r.sec / grandSec) * 100}%;background:${r.subj.color};"></div>`).join('')
+          : '';
+
+        const list = $('distList');
+        if (!grandSec) {
+          list.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:8px 0;">Log a session or tap <strong>Load Sample Data</strong> to inspect subject splits.</div>`;
+          return;
+        }
+
+        list.innerHTML = rows.filter(r => r.sec > 0).map(r => {
+          const pct = Math.round((r.sec / grandSec) * 100);
+          return `
+            <div>
+              <div class="dist-row-top">
+                <span class="dist-row-name">
+                  <span class="color-dot" style="width:9px;height:9px;background:${r.subj.color};"></span>
+                  <span>${escapeHtml(r.subj.name)}</span>
+                </span>
+                <span class="dist-row-val tabular">${fmtHoursDec(r.sec)} (${pct}%)</span>
+              </div>
+              <div class="mini-track">
+                <div class="mini-fill" style="width:${pct}%;background:${r.subj.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderMilestonesAndHabits() {
+        const totalSec = state.sessions.reduce((a, s) => a + s.durationSec, 0);
+        const totalHrs = totalSec / 3600;
+        $('allTimeHours').textContent = `${totalHrs.toFixed(1)}h`;
+
+        let prevH = 0;
+        let nextM = MILESTONES[MILESTONES.length - 1];
+        let rank = 'Getting Started';
+        for (const m of MILESTONES) {
+          if (totalHrs < m.h) {
+            nextM = m;
+            break;
+          }
+          prevH = m.h;
+          rank = m.rank;
+        }
+        const pct = Math.min(100, Math.round(((totalHrs - prevH) / Math.max(1, nextM.h - prevH)) * 100));
+        $('nextMilestoneLabel').textContent = `Next: ${nextM.h}h (${nextM.rank})`;
+        $('milestoneFill').style.width = `${pct}%`;
+        $('milestoneRank').textContent = rank;
+        $('milestonePct').textContent = `${pct}%`;
+
+        // 2x2 Grid
+        const count = state.sessions.length;
+        $('statTotalSessions').textContent = count;
+        $('statAvgSession').textContent = count ? `${Math.round(totalSec / count / 60)}m` : '0m';
+
+        if (count) {
+          const longest = state.sessions.reduce((best, s) => s.durationSec > best.durationSec ? s : best, state.sessions[0]);
+          const lSubj = getSubject(longest.subjectId);
+          $('statLongestSession').textContent = fmtHuman(longest.durationSec);
+          $('statLongestSub').textContent = `${lSubj.name} • ${new Date(longest.endTime).toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
+
+          const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+          const byDay = [0, 0, 0, 0, 0, 0, 0];
+          state.sessions.forEach(s => { byDay[new Date(s.endTime).getDay()] += s.durationSec; });
+          let bestIdx = 0;
+          byDay.forEach((v, i) => { if (v > byDay[bestIdx]) bestIdx = i; });
+          $('statBestDay').textContent = dayNames[bestIdx];
+          $('statBestDaySub').textContent = `${fmtHoursDec(byDay[bestIdx])} total`;
+        } else {
+          $('statLongestSession').textContent = '0m';
+          $('statLongestSub').textContent = '—';
+          $('statBestDay').textContent = '—';
+          $('statBestDaySub').textContent = 'Most productive';
+        }
+      }
+
+      function renderHeatmap() {
+        const byDay = {};
+        state.sessions.forEach(s => {
+          const k = dateKey(s.endTime);
+          byDay[k] = (byDay[k] || 0) + s.durationSec;
+        });
+
+        // Current streak
+        let streak = 0;
+        const cursor = startOfDay(new Date());
+        if (!byDay[dateKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+        while (byDay[dateKey(cursor)] > 0) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        $('streakBadge').textContent = `${streak}d streak`;
+
+        // 12 weeks Mon-Sun ending with current week
+        const curWeekMon = startOfIsoWeek(new Date());
+        const startMon = new Date(curWeekMon);
+        startMon.setDate(startMon.getDate() - 11 * 7);
+
+        let html = '';
+        for (let w = 0; w < 12; w++) {
+          html += '<div class="heat-col">';
+          for (let d = 0; d < 7; d++) {
+            const cellDate = new Date(startMon);
+            cellDate.setDate(startMon.getDate() + w * 7 + d);
+            const sec = byDay[dateKey(cellDate)] || 0;
+            const hrs = sec / 3600;
+            let cls = '';
+            if (hrs >= 4) cls = 'heat-l4';
+            else if (hrs >= 2.2) cls = 'heat-l3';
+            else if (hrs >= 1) cls = 'heat-l2';
+            else if (hrs > 0) cls = 'heat-l1';
+            const tip = `${cellDate.toLocaleDateString([], { month: 'short', day: 'numeric' })}: ${fmtHuman(sec)}`;
+            html += `<div class="heat-cell ${cls}" title="${tip}"></div>`;
+          }
+          html += '</div>';
+        }
+        $('heatmapGrid').innerHTML = html;
+      }
+
+      // --- Render: Subjects Tab ---
+      function renderSubjectsTab() {
+        const totals = {};
+        state.sessions.forEach(s => { totals[s.subjectId] = (totals[s.subjectId] || 0) + s.durationSec; });
+
+        const active = state.subjects.filter(s => !s.archived);
+        const archived = state.subjects.filter(s => s.archived);
+
+        const cardHtml = s => `
+          <div class="subj-card">
+            <div class="subj-top">
+              <div class="subj-name-wrap">
+                <span class="color-dot" style="background:${s.color};width:12px;height:12px;"></span>
+                <span class="subj-name">${escapeHtml(s.name)}</span>
+              </div>
+              <span class="subj-hours tabular">${fmtHoursDec(totals[s.id] || 0)}</span>
+            </div>
+            <input class="subj-note-input" data-note-id="${s.id}" type="text" value="${escapeHtml(s.note || '')}" placeholder="Add a pinned study note or goal..." />
+            <div class="subj-actions">
+              <button class="text-btn" data-edit-subj="${s.id}" type="button">Edit</button>
+              <button class="text-btn" data-archive-subj="${s.id}" type="button">${s.archived ? 'Restore' : 'Archive'}</button>
+            </div>
+          </div>
+        `;
+
+        $('subjectsList').innerHTML = active.map(cardHtml).join('');
+        $('archivedSection').style.display = archived.length ? 'block' : 'none';
+        $('archivedList').innerHTML = archived.map(cardHtml).join('');
+
+        document.querySelectorAll('[data-note-id]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const subj = state.subjects.find(x => x.id === inp.dataset.noteId);
+            if (subj) {
+              subj.note = inp.value.trim();
+              saveState();
+              renderSubjectPicker();
+              showToast('Note saved');
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-edit-subj]').forEach(btn => {
+          btn.addEventListener('click', () => openSubjectModal(btn.dataset.editSubj));
+        });
+
+        document.querySelectorAll('[data-archive-subj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const subj = state.subjects.find(x => x.id === btn.dataset.archiveSubj);
+            if (!subj) return;
+            const activeCount = state.subjects.filter(x => !x.archived).length;
+            if (!subj.archived && activeCount <= 1) {
+              showToast('Keep at least one active subject');
+              return;
+            }
+            subj.archived = !subj.archived;
+            saveState();
+            renderAll();
+            showToast(subj.archived ? 'Subject archived' : 'Subject restored');
+          });
+        });
+      }
+
+      // --- Subject Modal ---
+      function openSubjectModal(id) {
+        editingSubjectId = id;
+        const subj = id ? state.subjects.find(s => s.id === id) : null;
+        $('subjectModalTitle').textContent = subj ? 'Edit Subject' : 'New Subject';
+        $('subjNameInput').value = subj ? subj.name : '';
+        $('subjNoteModalInput').value = subj ? (subj.note || '') : '';
+        pickedColor = subj ? subj.color : COLORS[state.subjects.length % COLORS.length];
+        renderSwatches();
+        $('subjectModal').classList.add('open');
+        setTimeout(() => $('subjNameInput').focus(), 60);
+      }
+
+      function renderSwatches() {
+        $('swatchRow').innerHTML = COLORS.map(c =>
+          `<button class="swatch ${c === pickedColor ? 'selected' : ''}" data-color="${c}" style="background:${c};" type="button"></button>`
+        ).join('');
+        $('swatchRow').querySelectorAll('[data-color]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pickedColor = btn.dataset.color;
+            renderSwatches();
+          });
+        });
+      }
+
+      function saveSubjectModal() {
+        const name = $('subjNameInput').value.trim();
+        if (!name) { showToast('Enter a subject name'); return; }
+        const note = $('subjNoteModalInput').value.trim();
+        if (editingSubjectId) {
+          const subj = state.subjects.find(s => s.id === editingSubjectId);
+          if (subj) {
+            subj.name = name;
+            subj.color = pickedColor;
+            subj.note = note;
+          }
+        } else {
+          const newSubj = {
+            id: 'subj_' + Date.now().toString(36),
+            name,
+            color: pickedColor,
+            note,
+            archived: false
+          };
+          state.subjects.push(newSubj);
+          state.activeSubjectId = newSubj.id;
+        }
+        saveState();
+        $('subjectModal').classList.remove('open');
+        renderAll();
+        showToast(editingSubjectId ? 'Subject updated' : 'Subject added');
+      }
+
+      // --- Demo Data Generator ---
+      function toggleDemoData() {
+        if (state.isDemoData) {
+          state.sessions = [];
+          state.isDemoData = false;
+          saveState();
+          renderAll();
+          showToast('Reset to clean slate');
+          return;
+        }
+
+        const sampleNotes = {
+          'mat-synth': ['XRD diffraction analysis', 'Sol-gel synthesis prep', 'Lecture 6 summary'],
+          'comp-lab': ['Graph traversal debugging', 'Lab 5 matrix solver', 'Code review'],
+          'wind-eng': ['BEM rotor simulation', 'Airfoil polars notes', 'Offshore wake modeling'],
+          'fluid-img': ['PIV script calibration', 'Laser sheet alignment notes', 'Optical flow test'],
+          'german-a2': ['Perfekt tense drills', 'Reading short news', 'Anki 80 cards'],
+          'side-proj': ['SwiftUI timer layout', 'Chart layout prototype', 'Refactor storage']
+        };
+
+        const ids = state.subjects.filter(s => !s.archived).map(s => s.id);
+        const weights = [0.22, 0.16, 0.24, 0.15, 0.11, 0.12];
+        const sessions = [];
+        const now = new Date();
+
+        // Populate last 68 days with realistic study cadence
+        for (let daysAgo = 68; daysAgo >= 0; daysAgo--) {
+          const d = new Date(now);
+          d.setDate(d.getDate() - daysAgo);
+          const dow = d.getDay();
+          // Higher focus Tue-Thu, lighter Sun
+          const prob = dow === 0 ? 0.45 : (dow === 3 ? 0.92 : 0.78);
+          if (daysAgo > 2 && Math.random() > prob) continue;
+
+          const blocks = daysAgo === 0 ? 2 : (1 + Math.floor(Math.random() * 3));
+          let hour = 9 + Math.floor(Math.random() * 2);
+          for (let b = 0; b < blocks; b++) {
+            const r = Math.random();
+            let acc = 0, pickIdx = 0;
+            for (let i = 0; i < ids.length; i++) {
+              acc += weights[i % weights.length];
+              if (r <= acc) { pickIdx = i; break; }
+            }
+            const sid = ids[pickIdx] || ids[0];
+            const durMin = 35 + Math.floor(Math.random() * 85); // 35..120m
+            const end = new Date(d);
+            end.setHours(Math.min(22, hour + 1), Math.floor(Math.random() * 50), 0, 0);
+            if (end.getTime() > Date.now()) end.setTime(Date.now() - (b + 1) * 1800000);
+            hour += 2 + Math.floor(Math.random() * 2);
+            const notesPool = sampleNotes[sid] || ['Focused study block'];
+            sessions.push({
+              id: `demo_${daysAgo}_${b}_${Math.random().toString(36).slice(2, 6)}`,
+              subjectId: sid,
+              startTime: end.getTime() - durMin * 60000,
+              endTime: end.getTime(),
+              durationSec: durMin * 60,
+              note: notesPool[Math.floor(Math.random() * notesPool.length)]
+            });
+          }
+        }
+
+        state.sessions = sessions;
+        state.isDemoData = true;
+        saveState();
+        renderAll();
+        showToast(`Loaded ${sessions.length} sample sessions`);
+      }
+
+      // --- Export / Import / Reset ---
+      function exportJson() {
+        const blob = new Blob([JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          subjects: state.subjects,
+          sessions: state.sessions
+        }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `study-timer-backup-${dateKey(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Backup exported');
+      }
+
+      function importJson(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data.subjects) || !Array.isArray(data.sessions)) {
+              throw new Error('Invalid format');
+            }
+            state.subjects = data.subjects;
+            state.sessions = data.sessions;
+            state.activeSubjectId = state.subjects[0]?.id || DEFAULT_SUBJECTS[0].id;
+            state.isDemoData = false;
+            saveState();
+            renderAll();
+            showToast(`Imported ${data.sessions.length} sessions`);
+          } catch {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function resetAllData() {
+        if (!confirm('Reset all subjects, notes, and logged study sessions?')) return;
+        state = defaultState();
+        saveState();
+        renderAll();
+        showToast('All data reset');
+      }
+
+      // --- Render All ---
+      function renderAll() {
+        renderSubjectPicker();
+        renderTimer();
+        renderTodayLog();
+        renderStats();
+        renderSubjectsTab();
+      }
+
+      // --- Event Wiring ---
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+          btn.classList.add('active');
+          $('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'stats') renderStats();
+          if (btn.dataset.tab === 'subjects') renderSubjectsTab();
+        });
+      });
+
+      $('subjectPill').addEventListener('click', e => {
+        e.stopPropagation();
+        $('subjectDropdown').classList.toggle('open');
+      });
+      document.addEventListener('click', () => $('subjectDropdown').classList.remove('open'));
+
+      $('startPauseBtn').addEventListener('click', toggleStartPause);
+      $('finishBtn').addEventListener('click', openLogModal);
+      $('smallBreakBtn').addEventListener('click', () => startBreak(5, 'Small Break'));
+      $('longBreakBtn').addEventListener('click', () => startBreak(20, 'Long Break'));
+      $('addTwoMinBtn').addEventListener('click', addTwoMinBreak);
+      $('endBreakBtn').addEventListener('click', endBreakAndResume);
+      $('bannerResumeBtn').addEventListener('click', endBreakAndResume);
+
+      $('cancelLogBtn').addEventListener('click', () => $('logModal').classList.remove('open'));
+      $('confirmLogBtn').addEventListener('click', confirmLogSession);
+      $('sessionNoteInput').addEventListener('keydown', e => { if (e.key === 'Enter') confirmLogSession(); });
+
+      $('newSubjectBtn').addEventListener('click', () => openSubjectModal(null));
+      $('cancelSubjBtn').addEventListener('click', () => $('subjectModal').classList.remove('open'));
+      $('saveSubjBtn').addEventListener('click', saveSubjectModal);
+      $('subjNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveSubjectModal(); });
+
+      $('manualEntryTimerBtn').addEventListener('click', () => openSessionEditor(null));
+      $('manualEntryStatsBtn').addEventListener('click', () => openSessionEditor(null));
+      $('cancelSessionEditorBtn').addEventListener('click', () => $('sessionEditorModal').classList.remove('open'));
+      $('saveSessionEditorBtn').addEventListener('click', saveSessionEditor);
+      $('deleteSessionEditorBtn').addEventListener('click', deleteEditedSession);
+      $('editSessionNote').addEventListener('keydown', e => { if (e.key === 'Enter') saveSessionEditor(); });
+
+      $('demoToggleBtn').addEventListener('click', toggleDemoData);
+      $('exportJsonBtn').addEventListener('click', exportJson);
+      $('importJsonBtn').addEventListener('click', () => $('importFileInput').click());
+      $('importFileInput').addEventListener('change', e => {
+        if (e.target.files[0]) importJson(e.target.files[0]);
+        e.target.value = '';
+      });
+      $('resetAllBtn').addEventListener('click', resetAllData);
+
+      // Close modals on backdrop click
+      [$('logModal'), $('subjectModal'), $('sessionEditorModal')].forEach(m => {
+        m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+      });
+
+      // Boot
+      renderAll();
+      tick();
+      tickHandle = setInterval(tick, 250);
+    })();
+  </script>
+</body>
+</html>
