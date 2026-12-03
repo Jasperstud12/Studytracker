@@ -1,17 +1,16 @@
 import SwiftUI
-import SwiftData
 
 struct TimerTabView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Subject.sortOrder, order: .forward) private var subjects: [Subject]
-    @Query(sort: \StudySession.endTime, order: .reverse) private var sessions: [StudySession]
-
+    @Bindable var storage: StorageManager
     @Bindable var timerVM: TimerViewModel
 
     @State private var showFinishSheet = false
     @State private var showManualEntrySheet = false
     @State private var showAddSubjectSheet = false
     @State private var editingSession: StudySession? = nil
+
+    private var subjects: [Subject] { storage.subjects }
+    private var sessions: [StudySession] { storage.sessions }
 
     private var activeSubjects: [Subject] {
         subjects.filter { !$0.archived }
@@ -182,28 +181,27 @@ struct TimerTabView: View {
                         durationSec: dur,
                         note: note
                     )
-                    modelContext.insert(newSess)
-                    try? modelContext.save()
+                    storage.addSession(newSess)
                     timerVM.resetStopwatch()
                 }
             }
         }
         .sheet(isPresented: $showManualEntrySheet) {
             SessionEditorSheet(
-                subjects: subjects,
+                storage: storage,
                 defaultSubjectId: currentSubject?.id ?? timerVM.activeSubjectId,
                 existingSession: nil
             )
         }
         .sheet(item: $editingSession) { sess in
             SessionEditorSheet(
-                subjects: subjects,
+                storage: storage,
                 defaultSubjectId: sess.subjectId,
                 existingSession: sess
             )
         }
         .sheet(isPresented: $showAddSubjectSheet) {
-            SubjectEditorSheet(nextSortOrder: subjects.count) { created in
+            SubjectEditorSheet(storage: storage) { created in
                 timerVM.setActiveSubject(created.id)
             }
         }

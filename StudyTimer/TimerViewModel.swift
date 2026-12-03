@@ -21,21 +21,11 @@ final class TimerViewModel {
     var activeSubjectId: String = DefaultSubjects.all.first?.id ?? "mat-synth"
     var now: Date = Date()
 
+    private let storage: StorageManager
     private var timerCancellable: AnyCancellable?
-    private let defaults = UserDefaults.standard
 
-    private enum Keys {
-        static let mode = "st_mode"
-        static let studyRunning = "st_studyRunning"
-        static let studyElapsed = "st_studyElapsed"
-        static let studyLastStart = "st_studyLastStart"
-        static let breakLabel = "st_breakLabel"
-        static let breakEndAt = "st_breakEndAt"
-        static let breakDone = "st_breakDone"
-        static let activeSubjectId = "st_activeSubjectId"
-    }
-
-    init() {
+    init(storage: StorageManager) {
+        self.storage = storage
         restore()
         startTicker()
     }
@@ -128,6 +118,10 @@ final class TimerViewModel {
         persist()
     }
 
+    func syncFromStorage() {
+        restore()
+    }
+
     private func startTicker() {
         timerCancellable = Timer.publish(every: 0.25, on: .main, in: .common)
             .autoconnect()
@@ -145,32 +139,30 @@ final class TimerViewModel {
     }
 
     private func persist() {
-        defaults.set(mode.rawValue, forKey: Keys.mode)
-        defaults.set(studyRunning, forKey: Keys.studyRunning)
-        defaults.set(studyElapsed, forKey: Keys.studyElapsed)
-        defaults.set(studyLastStart?.timeIntervalSince1970, forKey: Keys.studyLastStart)
-        defaults.set(breakLabel, forKey: Keys.breakLabel)
-        defaults.set(breakEndAt?.timeIntervalSince1970, forKey: Keys.breakEndAt)
-        defaults.set(breakDone, forKey: Keys.breakDone)
-        defaults.set(activeSubjectId, forKey: Keys.activeSubjectId)
+        let snapshot = TimerSnapshot(
+            mode: mode.rawValue,
+            studyRunning: studyRunning,
+            studyElapsed: studyElapsed,
+            studyLastStart: studyLastStart?.timeIntervalSince1970,
+            breakLabel: breakLabel,
+            breakEndAt: breakEndAt?.timeIntervalSince1970,
+            breakDone: breakDone,
+            activeSubjectId: activeSubjectId
+        )
+        storage.saveTimerState(snapshot)
     }
 
     private func restore() {
-        if let rawMode = defaults.string(forKey: Keys.mode), let m = Mode(rawValue: rawMode) {
-            mode = m
-        }
-        studyRunning = defaults.bool(forKey: Keys.studyRunning)
-        studyElapsed = defaults.double(forKey: Keys.studyElapsed)
-        if let ts = defaults.object(forKey: Keys.studyLastStart) as? Double {
-            studyLastStart = Date(timeIntervalSince1970: ts)
-        }
-        breakLabel = defaults.string(forKey: Keys.breakLabel) ?? ""
-        if let ts = defaults.object(forKey: Keys.breakEndAt) as? Double {
-            breakEndAt = Date(timeIntervalSince1970: ts)
-        }
-        breakDone = defaults.bool(forKey: Keys.breakDone)
-        if let savedSubj = defaults.string(forKey: Keys.activeSubjectId), !savedSubj.isEmpty {
-            activeSubjectId = savedSubj
+        let snap = storage.timerState
+        mode = Mode(rawValue: snap.mode) ?? .study
+        studyRunning = snap.studyRunning
+        studyElapsed = snap.studyElapsed
+        studyLastStart = snap.studyLastStart.map { Date(timeIntervalSince1970: $0) }
+        breakLabel = snap.breakLabel
+        breakEndAt = snap.breakEndAt.map { Date(timeIntervalSince1970: $0) }
+        breakDone = snap.breakDone
+        if !snap.activeSubjectId.isEmpty {
+            activeSubjectId = snap.activeSubjectId
         }
     }
 }

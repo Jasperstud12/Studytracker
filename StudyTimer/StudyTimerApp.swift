@@ -1,22 +1,15 @@
 import SwiftUI
-import SwiftData
 import UIKit
 
 @main
 struct StudyTimerApp: App {
-    @State private var timerVM = TimerViewModel()
-
-    let container: ModelContainer
+    @State private var storage: StorageManager
+    @State private var timerVM: TimerViewModel
 
     init() {
-        do {
-            let schema = Schema([Subject.self, StudySession.self])
-            let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-            container = try ModelContainer(for: schema, configurations: [config])
-            DefaultSubjects.seedIfNeeded(context: container.mainContext)
-        } catch {
-            fatalError("Failed to initialize SwiftData ModelContainer: \(error)")
-        }
+        let manager = StorageManager()
+        _storage = State(initialValue: manager)
+        _timerVM = State(initialValue: TimerViewModel(storage: manager))
 
         // Configure sleek OLED dark tab bar appearance
         let tabAppearance = UITabBarAppearance()
@@ -29,9 +22,8 @@ struct StudyTimerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(timerVM: timerVM)
+            ContentView(storage: storage, timerVM: timerVM)
                 .preferredColorScheme(.dark)
         }
-        .modelContainer(container)
     }
 }

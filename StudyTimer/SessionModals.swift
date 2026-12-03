@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 
 // MARK: - Reusable Session Row Card
 
@@ -160,9 +159,8 @@ struct FinishLogSheet: View {
 
 struct SessionEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
 
-    let subjects: [Subject]
+    @Bindable var storage: StorageManager
     let defaultSubjectId: String
     let existingSession: StudySession?
 
@@ -172,8 +170,8 @@ struct SessionEditorSheet: View {
     @State private var minutes: Int
     @State private var note: String
 
-    init(subjects: [Subject], defaultSubjectId: String, existingSession: StudySession? = nil) {
-        self.subjects = subjects
+    init(storage: StorageManager, defaultSubjectId: String, existingSession: StudySession? = nil) {
+        self.storage = storage
         self.defaultSubjectId = defaultSubjectId
         self.existingSession = existingSession
 
@@ -194,7 +192,7 @@ struct SessionEditorSheet: View {
     }
 
     private var availableSubjects: [Subject] {
-        subjects.filter { !$0.archived || $0.id == selectedSubjectId }
+        storage.subjects.filter { !$0.archived || $0.id == selectedSubjectId }
     }
 
     private var totalMinutes: Int {
@@ -342,8 +340,7 @@ struct SessionEditorSheet: View {
                         if let existing = existingSession {
                             Button {
                                 Haptics.notify(.warning)
-                                modelContext.delete(existing)
-                                try? modelContext.save()
+                                storage.deleteSession(id: existing.id)
                                 dismiss()
                             } label: {
                                 Text("Delete Session")
@@ -395,11 +392,15 @@ struct SessionEditorSheet: View {
                 dayComps.minute = timeComps.minute ?? 0
                 computedEnd = cal.date(from: dayComps) ?? sessionDate
             }
-            existing.subjectId = selectedSubjectId
-            existing.durationSec = durationSec
-            existing.endTime = computedEnd
-            existing.startTime = computedEnd.addingTimeInterval(-TimeInterval(durationSec))
-            existing.note = cleanedNote
+            let updated = StudySession(
+                id: existing.id,
+                subjectId: selectedSubjectId,
+                startTime: computedEnd.addingTimeInterval(-TimeInterval(durationSec)),
+                endTime: computedEnd,
+                durationSec: durationSec,
+                note: cleanedNote
+            )
+            storage.updateSession(updated)
         } else {
             if isToday {
                 computedEnd = Date()
@@ -416,10 +417,9 @@ struct SessionEditorSheet: View {
                 durationSec: durationSec,
                 note: cleanedNote
             )
-            modelContext.insert(newSession)
+            storage.addSession(newSession)
         }
 
-        try? modelContext.save()
         Haptics.notify(.success)
         dismiss()
     }
@@ -429,22 +429,22 @@ struct SessionEditorSheet: View {
 
 struct SubjectEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
 
+    @Bindable var storage: StorageManager
     let existingSubject: Subject?
-    let nextSortOrder: Int
     let onCreated: ((Subject) -> Void)?
 
     @State private var name: String
     @State private var colorHex: String
     @State private var note: String
 
-    init(existingSubject: Subject? = nil, nextSortOrder: Int = 0, onCreated: ((Subject) -> Void)? = nil) {
+    init(storage: StorageManager, existingSubject: Subject? = nil, onCreated: ((Subject) -> Void)? = nil) {
+        self.storage = storage
         self.existingSubject = existingSubject
-        self.nextSortOrder = nextSortOrder
         self.onCreated = onCreated
+        let nextOrder = storage.subjects.count
         _name = State(initialValue: existingSubject?.name ?? "")
-        _colorHex = State(initialValue: existingSubject?.colorHex ?? AppTheme.paletteHex[nextSortOrder % AppTheme.paletteHex.count])
+        _colorHex = State(initialValue: existingSubject?.colorHex ?? AppTheme.paletteHex[nextOrder % AppTheme.paletteHex.count])
         _note = State(initialValue: existingSubject?.note ?? "")
     }
 
@@ -519,21 +519,22 @@ struct SubjectEditorSheet: View {
                         let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
 
                         if let subj = existingSubject {
-                            subj.name = trimmed
-                            subj.colorHex = colorHex
-                            subj.note = trimmedNote
+                            var updated = subj
+                            updated.name = trimmed
+                            updated.colorHex = colorHex
+                            updated.note = trimmedNote
+                            storage.updateSubject(updated)
                         } else {
                             let newSubj = Subject(
                                 name: trimmed,
                                 colorHex: colorHex,
                                 note: trimmedNote,
                                 archived: false,
-                                sortOrder: nextSortOrder
+                                sortOrder: storage.subjects.count
                             )
-                            modelContext.insert(newSubj)
+                            storage.addSubject(newSubj)
                             onCreated?(newSubj)
                         }
-                        try? modelContext.save()
                         Haptics.notify(.success)
                         dismiss()
                     } label: {

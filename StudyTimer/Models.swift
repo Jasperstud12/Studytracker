@@ -1,10 +1,8 @@
 import Foundation
-import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-@Model
-final class Subject {
+struct Subject: Identifiable, Codable, Equatable {
     var id: String
     var name: String
     var colorHex: String
@@ -31,10 +29,35 @@ final class Subject {
     var color: Color {
         Color(hex: colorHex)
     }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, colorHex, color, note, archived, sortOrder
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex)
+            ?? c.decodeIfPresent(String.self, forKey: .color)
+            ?? "#3B82F6"
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
+        sortOrder = try c.decodeIfPresent(Int.self, forKey: .sortOrder) ?? 0
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(colorHex, forKey: .color)
+        try c.encode(note, forKey: .note)
+        try c.encode(archived, forKey: .archived)
+        try c.encode(sortOrder, forKey: .sortOrder)
+    }
 }
 
-@Model
-final class StudySession {
+struct StudySession: Identifiable, Codable, Equatable {
     var id: String
     var subjectId: String
     var startTime: Date
@@ -57,6 +80,43 @@ final class StudySession {
         self.durationSec = max(1, durationSec)
         self.note = note
     }
+
+    enum CodingKeys: String, CodingKey {
+        case id, subjectId, startTime, endTime, durationSec, note
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        subjectId = try c.decode(String.self, forKey: .subjectId)
+        let startMs = try c.decode(Double.self, forKey: .startTime)
+        let endMs = try c.decode(Double.self, forKey: .endTime)
+        startTime = Date(timeIntervalSince1970: startMs / 1000.0)
+        endTime = Date(timeIntervalSince1970: endMs / 1000.0)
+        durationSec = max(1, try c.decode(Int.self, forKey: .durationSec))
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(subjectId, forKey: .subjectId)
+        try c.encode(startTime.timeIntervalSince1970 * 1000.0, forKey: .startTime)
+        try c.encode(endTime.timeIntervalSince1970 * 1000.0, forKey: .endTime)
+        try c.encode(durationSec, forKey: .durationSec)
+        try c.encode(note, forKey: .note)
+    }
+}
+
+struct TimerSnapshot: Codable, Equatable {
+    var mode: String = "study"
+    var studyRunning: Bool = false
+    var studyElapsed: TimeInterval = 0
+    var studyLastStart: Double? = nil
+    var breakLabel: String = ""
+    var breakEndAt: Double? = nil
+    var breakDone: Bool = false
+    var activeSubjectId: String = DefaultSubjects.all.first?.id ?? "mat-synth"
 }
 
 enum DefaultSubjects {
@@ -76,51 +136,27 @@ enum DefaultSubjects {
         Seed(id: "side-proj", name: "Side Projects", colorHex: "#EC4899", note: "SwiftUI app & personal tooling")
     ]
 
-    static func seedIfNeeded(context: ModelContext) {
-        let descriptor = FetchDescriptor<Subject>()
-        let existingCount = (try? context.fetchCount(descriptor)) ?? 0
-        guard existingCount == 0 else { return }
-
-        for (index, item) in all.enumerated() {
-            context.insert(
-                Subject(
-                    id: item.id,
-                    name: item.name,
-                    colorHex: item.colorHex,
-                    note: item.note,
-                    archived: false,
-                    sortOrder: index
-                )
+    static func makeDefaultList() -> [Subject] {
+        all.enumerated().map { idx, item in
+            Subject(
+                id: item.id,
+                name: item.name,
+                colorHex: item.colorHex,
+                note: item.note,
+                archived: false,
+                sortOrder: idx
             )
         }
-        try? context.save()
     }
 }
 
-// MARK: - JSON Backup & Restore (Compatible with Web Prototype & Native App)
-
-struct BackupSubjectDTO: Codable {
-    let id: String
-    let name: String
-    let color: String
-    let note: String
-    let archived: Bool
-    let sortOrder: Int?
-}
-
-struct BackupSessionDTO: Codable {
-    let id: String
-    let subjectId: String
-    let startTime: Double
-    let endTime: Double
-    let durationSec: Int
-    let note: String
-}
+// MARK: - JSON Database & Backup Schema (Compatible with Web Prototype & Native App)
 
 struct StudyBackupPayload: Codable {
-    let exportedAt: String
-    let subjects: [BackupSubjectDTO]
-    let sessions: [BackupSessionDTO]
+    let exportedAt: String?
+    let subjects: [Subject]
+    let sessions: [StudySession]
+    let timer: TimerSnapshot?
 }
 
 struct StudyBackupDocument: FileDocument {
@@ -132,30 +168,17 @@ struct StudyBackupDocument: FileDocument {
         self.data = data
     }
 
-    init(subjects: [Subject], sessions: [StudySession]) {
+    init(subjects: [Subject], sessions: [StudySession], timer: TimerSnapshot? = nil) {
         let formatter = ISO8601DateFormatter()
         let payload = StudyBackupPayload(
             exportedAt: formatter.string(from: Date()),
             subjects: subjects.enumerated().map { idx, s in
-                BackupSubjectDTO(
-                    id: s.id,
-                    name: s.name,
-                    color: s.colorHex,
-                    note: s.note,
-                    archived: s.archived,
-                    sortOrder: idx
-                )
+                var copy = s
+                copy.sortOrder = idx
+                return copy
             },
-            sessions: sessions.map { sess in
-                BackupSessionDTO(
-                    id: sess.id,
-                    subjectId: sess.subjectId,
-                    startTime: sess.startTime.timeIntervalSince1970 * 1000.0,
-                    endTime: sess.endTime.timeIntervalSince1970 * 1000.0,
-                    durationSec: sess.durationSec,
-                    note: sess.note
-                )
-            }
+            sessions: sessions,
+            timer: timer
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

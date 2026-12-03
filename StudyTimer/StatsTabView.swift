@@ -1,16 +1,16 @@
 import SwiftUI
-import SwiftData
 import Charts
 
 struct StatsTabView: View {
-    @Query(sort: \Subject.sortOrder, order: .forward) private var subjects: [Subject]
-    @Query(sort: \StudySession.endTime, order: .reverse) private var sessions: [StudySession]
-
+    @Bindable var storage: StorageManager
     @Bindable var timerVM: TimerViewModel
 
     @State private var selectedWeekIdx: Int = 7
     @State private var showManualEntrySheet = false
     @State private var editingSession: StudySession? = nil
+
+    private var subjects: [Subject] { storage.subjects }
+    private var sessions: [StudySession] { storage.sessions }
 
     private struct WeekSegment: Identifiable {
         let id: String
@@ -285,14 +285,14 @@ struct StatsTabView: View {
         }
         .sheet(isPresented: $showManualEntrySheet) {
             SessionEditorSheet(
-                subjects: subjects,
+                storage: storage,
                 defaultSubjectId: timerVM.activeSubjectId,
                 existingSession: nil
             )
         }
         .sheet(item: $editingSession) { sess in
             SessionEditorSheet(
-                subjects: subjects,
+                storage: storage,
                 defaultSubjectId: sess.subjectId,
                 existingSession: sess
             )

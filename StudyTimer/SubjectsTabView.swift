@@ -1,12 +1,8 @@
 import SwiftUI
-import SwiftData
 import UniformTypeIdentifiers
 
 struct SubjectsTabView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Subject.sortOrder, order: .forward) private var subjects: [Subject]
-    @Query(sort: \StudySession.endTime, order: .reverse) private var sessions: [StudySession]
-
+    @Bindable var storage: StorageManager
     @Bindable var timerVM: TimerViewModel
 
     @State private var showAddSubjectSheet = false
@@ -17,6 +13,9 @@ struct SubjectsTabView: View {
     @State private var exportDocument = StudyBackupDocument()
     @State private var showResetConfirm = false
     @State private var statusBanner: String? = nil
+
+    private var subjects: [Subject] { storage.subjects }
+    private var sessions: [StudySession] { storage.sessions }
 
     private var activeSubjects: [Subject] {
         subjects.filter { !$0.archived }
@@ -82,12 +81,14 @@ struct SubjectsTabView: View {
                             subject: subject,
                             totalSeconds: totalsBySubject[subject.id] ?? 0,
                             canArchive: activeSubjects.count > 1,
+                            onSaveNote: { newNote in
+                                storage.updateSubjectNote(id: subject.id, note: newNote)
+                            },
                             onEdit: {
                                 editingSubject = subject
                             },
                             onToggleArchive: {
-                                subject.archived.toggle()
-                                try? modelContext.save()
+                                storage.toggleArchiveSubject(id: subject.id)
                                 Haptics.impact(.light)
                             }
                         )
@@ -107,12 +108,14 @@ struct SubjectsTabView: View {
                                 subject: subject,
                                 totalSeconds: totalsBySubject[subject.id] ?? 0,
                                 canArchive: true,
+                                onSaveNote: { newNote in
+                                    storage.updateSubjectNote(id: subject.id, note: newNote)
+                                },
                                 onEdit: {
                                     editingSubject = subject
                                 },
                                 onToggleArchive: {
-                                    subject.archived.toggle()
-                                    try? modelContext.save()
+                                    storage.toggleArchiveSubject(id: subject.id)
                                     Haptics.impact(.light)
                                 }
                             )
@@ -126,9 +129,13 @@ struct SubjectsTabView: View {
                             .tracking(0.8)
                             .foregroundStyle(AppTheme.textMuted)
 
+                        Text("Live data auto-saved to Files → StudyTimer → \(StorageManager.fileName)")
+                            .font(.system(size: 11))
+                            .foregroundStyle(AppTheme.textMuted)
+
                         HStack(spacing: 10) {
                             Button {
-                                exportDocument = StudyBackupDocument(subjects: subjects, sessions: sessions)
+                                exportDocument = storage.makeBackupDocument()
                                 isExporting = true
                             } label: {
                                 Label("Export JSON", systemImage: "square.and.arrow.up")
@@ -191,12 +198,12 @@ struct SubjectsTabView: View {
             }
         }
         .sheet(isPresented: $showAddSubjectSheet) {
-            SubjectEditorSheet(nextSortOrder: subjects.count) { created in
+            SubjectEditorSheet(storage: storage) { created in
                 timerVM.setActiveSubject(created.id)
             }
         }
         .sheet(item: $editingSubject) { subj in
-            SubjectEditorSheet(existingSubject: subj, nextSortOrder: subj.sortOrder)
+            SubjectEditorSheet(storage: storage, existingSubject: subj)
         }
         .fileExporter(
             isPresented: $isExporting,
@@ -238,52 +245,10 @@ struct SubjectsTabView: View {
             defer { if accessed { url.stopAccessingSecurityScopedResource() } }
 
             let data = try Data(contentsOf: url)
-            let payload = try JSONDecoder().decode(StudyBackupPayload.self, from: data)
-            guard !payload.subjects.isEmpty else {
-                flashStatus("Backup file has no subjects.")
-                return
-            }
-
-            // Replace existing SwiftData records
-            for existingSession in sessions {
-                modelContext.delete(existingSession)
-            }
-            for existingSubject in subjects {
-                modelContext.delete(existingSubject)
-            }
-
-            for (idx, dto) in payload.subjects.enumerated() {
-                modelContext.insert(
-                    Subject(
-                        id: dto.id,
-                        name: dto.name,
-                        colorHex: dto.color,
-                        note: dto.note,
-                        archived: dto.archived,
-                        sortOrder: dto.sortOrder ?? idx
-                    )
-                )
-            }
-
-            for dto in payload.sessions {
-                modelContext.insert(
-                    StudySession(
-                        id: dto.id,
-                        subjectId: dto.subjectId,
-                        startTime: Date(timeIntervalSince1970: dto.startTime / 1000.0),
-                        endTime: Date(timeIntervalSince1970: dto.endTime / 1000.0),
-                        durationSec: dto.durationSec,
-                        note: dto.note
-                    )
-                )
-            }
-
-            try modelContext.save()
-            if let firstActive = payload.subjects.first(where: { !$0.archived }) ?? payload.subjects.first {
-                timerVM.setActiveSubject(firstActive.id)
-            }
+            let counts = try storage.importBackup(from: data)
+            timerVM.syncFromStorage()
             Haptics.notify(.success)
-            flashStatus("Imported \(payload.subjects.count) subjects & \(payload.sessions.count) sessions.")
+            flashStatus("Imported \(counts.subjectCount) subjects & \(counts.sessionCount) sessions.")
         } catch {
             Haptics.notify(.error)
             flashStatus("Import failed: \(error.localizedDescription)")
@@ -291,12 +256,8 @@ struct SubjectsTabView: View {
     }
 
     private func resetAllData() {
-        for s in sessions { modelContext.delete(s) }
-        for subj in subjects { modelContext.delete(subj) }
-        try? modelContext.save()
-        DefaultSubjects.seedIfNeeded(context: modelContext)
-        timerVM.resetStopwatch()
-        timerVM.setActiveSubject(DefaultSubjects.all.first?.id ?? "mat-synth")
+        storage.resetAllData()
+        timerVM.syncFromStorage()
         Haptics.notify(.warning)
         flashStatus("All data reset to a clean slate.")
     }
@@ -312,12 +273,14 @@ struct SubjectsTabView: View {
 }
 
 private struct SubjectRowCard: View {
-    @Environment(\.modelContext) private var modelContext
-    @Bindable var subject: Subject
+    let subject: Subject
     let totalSeconds: Int
     let canArchive: Bool
+    let onSaveNote: (String) -> Void
     let onEdit: () -> Void
     let onToggleArchive: () -> Void
+
+    @State private var noteText: String = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -341,7 +304,7 @@ private struct SubjectRowCard: View {
                     .clipShape(Capsule())
             }
 
-            TextField("Add a pinned study note or goal...", text: $subject.note)
+            TextField("Add a pinned study note or goal...", text: $noteText)
                 .font(.system(size: 12))
                 .foregroundStyle(AppTheme.textSecondary)
                 .padding(.horizontal, 10)
@@ -352,8 +315,16 @@ private struct SubjectRowCard: View {
                         .stroke(AppTheme.border, lineWidth: 1)
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onAppear {
+                    noteText = subject.note
+                }
+                .onChange(of: subject.note) { _, newValue in
+                    if noteText != newValue {
+                        noteText = newValue
+                    }
+                }
                 .onSubmit {
-                    try? modelContext.save()
+                    onSaveNote(noteText.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
 
             HStack(spacing: 12) {

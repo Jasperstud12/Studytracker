@@ -1,25 +1,25 @@
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
+    @Bindable var storage: StorageManager
     @Bindable var timerVM: TimerViewModel
     @State private var selectedTab: Int = 0
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            TimerTabView(timerVM: timerVM)
+            TimerTabView(storage: storage, timerVM: timerVM)
                 .tabItem {
                     Label("Timer", systemImage: "timer")
                 }
                 .tag(0)
 
-            StatsTabView(timerVM: timerVM)
+            StatsTabView(storage: storage, timerVM: timerVM)
                 .tabItem {
                     Label("Stats", systemImage: "chart.bar.fill")
                 }
                 .tag(1)
 
-            SubjectsTabView(timerVM: timerVM)
+            SubjectsTabView(storage: storage, timerVM: timerVM)
                 .tabItem {
                     Label("Subjects", systemImage: "books.vertical.fill")
                 }
