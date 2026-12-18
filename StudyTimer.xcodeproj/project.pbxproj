@@ -20,6 +20,7 @@
 		A100000E0000000000000001 /* SyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E0000000000000001 /* SyncManager.swift */; };
 		A100000F0000000000000001 /* DeadlinesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000F0000000000000001 /* DeadlinesSheet.swift */; };
 		A10000100000000000000001 /* TopicsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* TopicsSheet.swift */; };
+		A10000110000000000000001 /* TopicsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000001 /* TopicsTabView.swift */; };
 		A100000A0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000A0000000000000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -37,6 +38,7 @@
 		B100000E0000000000000001 /* SyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncManager.swift; sourceTree = "<group>"; };
 		B100000F0000000000000001 /* DeadlinesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlinesSheet.swift; sourceTree = "<group>"; };
 		B10000100000000000000001 /* TopicsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicsSheet.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* TopicsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicsTabView.swift; sourceTree = "<group>"; };
 		B100000A0000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B100000B0000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B100000C0000000000000001 /* StudyTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StudyTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -77,6 +79,7 @@
 				B100000E0000000000000001 /* SyncManager.swift */,
 				B100000F0000000000000001 /* DeadlinesSheet.swift */,
 				B10000100000000000000001 /* TopicsSheet.swift */,
+				B10000110000000000000001 /* TopicsTabView.swift */,
 				B100000A0000000000000001 /* Assets.xcassets */,
 				B100000B0000000000000001 /* Info.plist */,
 			);
@@ -173,6 +176,7 @@
 				A100000E0000000000000001 /* SyncManager.swift in Sources */,
 				A100000F0000000000000001 /* DeadlinesSheet.swift in Sources */,
 				A10000100000000000000001 /* TopicsSheet.swift in Sources */,
+				A10000110000000000000001 /* TopicsTabView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

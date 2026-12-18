@@ -830,8 +830,8 @@
       -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 12px 16px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px 16px;
       z-index: 40;
     }
     .tab-btn {
@@ -945,59 +945,114 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Exam Countdown Banner */
-    .exam-banner {
-      width: 100%;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.10), rgba(59, 130, 246, 0.08)), var(--card);
-      border: 1px solid rgba(239, 68, 68, 0.28);
-      border-radius: 16px;
-      padding: 11px 14px;
+    /* Dual Exam & Deadline Countdown Strip */
+    .countdown-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       margin-bottom: 12px;
+    }
+    .countdown-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      flex-direction: column;
+      gap: 4px;
       cursor: pointer;
       color: var(--text);
       font-family: var(--font);
       text-align: left;
       transition: border-color 0.15s, background 0.15s;
+      min-width: 0;
     }
-    .exam-banner:hover { border-color: rgba(239, 68, 68, 0.5); }
-    .exam-banner.empty {
-      background: var(--card);
-      border-color: var(--border);
+    .countdown-card:hover { background: var(--card-elev); }
+    .countdown-card.exam-card { border-color: rgba(239, 68, 68, 0.32); background: linear-gradient(135deg, rgba(239, 68, 68, 0.09), transparent 70%), var(--card); }
+    .countdown-card.dl-card { border-color: rgba(59, 130, 246, 0.32); background: linear-gradient(135deg, rgba(59, 130, 246, 0.09), transparent 70%), var(--card); }
+    .countdown-card.empty { background: var(--card); border-color: var(--border); }
+    .countdown-headline {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .exam-banner-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .exam-days-box {
-      min-width: 54px;
-      padding: 6px 8px;
-      border-radius: 11px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.32);
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .exam-days-box.soon { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.35); }
-    .exam-days-box.calm { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.32); }
-    .exam-days-num { font-size: 16px; font-weight: 800; line-height: 1.05; display: block; color: #FCA5A5; }
-    .exam-days-box.soon .exam-days-num { color: #FCD34D; }
-    .exam-days-box.calm .exam-days-num { color: #93C5FD; }
-    .exam-days-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
-    .exam-banner-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .exam-banner-sub { font-size: 11px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-    .cal-trigger-pill {
-      display: inline-flex;
+    .countdown-headline.exam-col { color: #FCA5A5; }
+    .countdown-headline.dl-col { color: #93C5FD; }
+    .countdown-headline.muted { color: var(--text-dim); font-weight: 600; }
+    .countdown-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
       align-items: center;
       gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Full Topics Overview Tab */
+    .filter-pills {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .filter-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font);
       font-size: 11px;
       font-weight: 600;
-      color: var(--text-dim);
-      background: var(--card-elev);
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93C5FD;
+    }
+    .topics-overview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px) {
+      .topics-overview-grid {
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        align-items: start;
+      }
+    }
+    .topics-subj-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      padding: 5px 9px;
-      border-radius: 10px;
-      flex-shrink: 0;
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .topics-subj-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .topics-subj-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 0;
+    }
+    .topics-subj-title span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Mini Calendar Modal */
@@ -1165,23 +1220,17 @@
           </div>
         </div>
 
-        <!-- Next Exam Countdown Banner (Opens Mini Calendar & Deadlines) -->
-        <button id="examCountdownBanner" class="exam-banner empty" type="button">
-          <span class="exam-banner-left">
-            <span id="examDaysBox" class="exam-days-box calm">
-              <span id="examDaysNum" class="exam-days-num tabular">--</span>
-              <span id="examDaysLbl" class="exam-days-lbl">DAYS</span>
-            </span>
-            <span style="min-width:0;">
-              <span id="examBannerTitle" class="exam-banner-title">No upcoming exams yet</span>
-              <span id="examBannerSub" class="exam-banner-sub">Tap to open calendar &amp; add exam dates</span>
-            </span>
-          </span>
-          <span class="cal-trigger-pill">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>Calendar</span>
-          </span>
-        </button>
+        <!-- Dual Countdown Strip: Next Exam & Next Deadline (Opens Mini Calendar) -->
+        <div class="countdown-strip">
+          <button id="nextExamCard" class="countdown-card empty" type="button">
+            <span id="nextExamHeadline" class="countdown-headline muted">Next exam: none set</span>
+            <span id="nextExamMeta" class="countdown-meta">Tap to open calendar</span>
+          </button>
+          <button id="nextDeadlineCard" class="countdown-card empty" type="button">
+            <span id="nextDeadlineHeadline" class="countdown-headline muted">Next deadline: none set</span>
+            <span id="nextDeadlineMeta" class="countdown-meta">Tap to open calendar</span>
+          </button>
+        </div>
 
         <div class="timer-layout">
           <div>
@@ -1261,7 +1310,24 @@
         </div>
       </section>
 
-      <!-- TAB 2: STATS -->
+      <!-- TAB 2: TOPICS OVERVIEW -->
+      <section id="tab-topics" class="tab-view">
+        <div class="view-header" style="flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h1 class="view-title">Topics</h1>
+            <span id="topicsOverallBadge" class="section-badge tabular">0/0 done</span>
+          </div>
+          <div class="filter-pills">
+            <button class="filter-pill active" data-topic-filter="all" type="button">All</button>
+            <button class="filter-pill" data-topic-filter="todo" type="button">To Study</button>
+            <button class="filter-pill" data-topic-filter="done" type="button">Done</button>
+          </div>
+        </div>
+
+        <div id="topicsOverviewGrid" class="topics-overview-grid"></div>
+      </section>
+
+      <!-- TAB 3: STATS -->
       <section id="tab-stats" class="tab-view">
         <div class="view-header">
           <h1 class="view-title">Stats</h1>
@@ -1432,6 +1498,10 @@
       <button class="tab-btn active" data-tab="timer" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
         <span>Timer</span>
+      </button>
+      <button class="tab-btn" data-tab="topics" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Topics</span>
       </button>
       <button class="tab-btn" data-tab="stats" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -2902,37 +2972,36 @@
       }
 
       function renderExamBanner() {
-        const banner = $('examCountdownBanner');
-        const box = $('examDaysBox');
         const upcoming = (state.deadlines || [])
           .map(d => ({ ...d, diff: daysUntil(d.date) }))
           .filter(d => d.diff !== null && d.diff >= 0)
           .sort((a, b) => a.diff - b.diff);
 
-        // Prefer nearest upcoming exam; fall back to nearest deadline
-        const nextExam = upcoming.find(d => d.kind === 'exam') || upcoming[0];
+        const nextExam = upcoming.find(d => d.kind === 'exam');
+        const nextDl = upcoming.find(d => d.kind === 'deadline');
 
-        if (!nextExam) {
-          banner.classList.add('empty');
-          box.className = 'exam-days-box calm';
-          $('examDaysNum').textContent = '--';
-          $('examDaysLbl').textContent = 'DAYS';
-          $('examBannerTitle').textContent = 'No upcoming exams yet';
-          $('examBannerSub').innerHTML = 'Tap to open calendar &amp; add exam dates';
-          return;
+        function fillCard(cardEl, headEl, metaEl, item, labelWord, activeCardCls, activeHeadCls) {
+          if (!item) {
+            cardEl.className = 'countdown-card empty';
+            headEl.className = 'countdown-headline muted';
+            headEl.textContent = `Next ${labelWord}: none`;
+            metaEl.innerHTML = 'Tap to open calendar';
+            return;
+          }
+          cardEl.className = `countdown-card ${activeCardCls}`;
+          headEl.className = `countdown-headline ${activeHeadCls} tabular`;
+          if (item.diff === 0) headEl.textContent = `Next ${labelWord} is today`;
+          else if (item.diff === 1) headEl.textContent = `Next ${labelWord} in 1 day`;
+          else headEl.textContent = `Next ${labelWord} in ${item.diff} days`;
+
+          const subj = item.subjectId ? state.subjects.find(s => s.id === item.subjectId) : null;
+          const dt = parseYMD(item.date);
+          const dtStr = dt ? dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) : item.date;
+          metaEl.innerHTML = `${subj ? `<span class="color-dot" style="width:7px;height:7px;background:${subj.color};"></span>` : ''}<span>${escapeHtml(item.title)}</span><span>•</span><span>${dtStr}</span>`;
         }
 
-        banner.classList.remove('empty');
-        box.className = 'exam-days-box' + (nextExam.diff <= 7 ? '' : nextExam.diff <= 21 ? ' soon' : ' calm');
-        $('examDaysNum').textContent = nextExam.diff === 0 ? 'TODAY' : String(nextExam.diff);
-        $('examDaysLbl').textContent = nextExam.diff === 0 ? 'EXAM' : (nextExam.diff === 1 ? 'DAY' : 'DAYS');
-
-        const subj = nextExam.subjectId ? state.subjects.find(s => s.id === nextExam.subjectId) : null;
-        const dt = parseYMD(nextExam.date);
-        const dtStr = dt ? dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) : nextExam.date;
-        const prefix = nextExam.kind === 'exam' ? 'Next Exam' : 'Next Deadline';
-        $('examBannerTitle').textContent = `${prefix}: ${nextExam.title}`;
-        $('examBannerSub').innerHTML = `${subj ? `<span class="color-dot" style="width:7px;height:7px;background:${subj.color};"></span><span>${escapeHtml(subj.name)}</span><span>•</span>` : ''}<span>${dtStr}</span>`;
+        fillCard($('nextExamCard'), $('nextExamHeadline'), $('nextExamMeta'), nextExam, 'exam', 'exam-card', 'exam-col');
+        fillCard($('nextDeadlineCard'), $('nextDeadlineHeadline'), $('nextDeadlineMeta'), nextDl, 'deadline', 'dl-card', 'dl-col');
       }
 
       function openCalendarModal() {
@@ -3133,6 +3202,115 @@
       // --- Per-Subject Topics / Syllabus Checklist ---
       let activeTopicsSubjId = null;
       let editingTopicId = null;
+      let topicOverviewFilter = 'all';
+
+      function renderTopicsOverview() {
+        const activeSubjs = state.subjects.filter(s => !s.archived);
+        let totalAll = 0, doneAll = 0;
+        activeSubjs.forEach(s => {
+          const list = Array.isArray(s.topics) ? s.topics : [];
+          totalAll += list.length;
+          doneAll += list.filter(t => t.completed).length;
+        });
+        const allPct = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+        $('topicsOverallBadge').textContent = totalAll ? `${doneAll}/${totalAll} done (${allPct}%)` : '0 topics';
+
+        const grid = $('topicsOverviewGrid');
+        grid.innerHTML = activeSubjs.map(s => {
+          const topics = Array.isArray(s.topics) ? s.topics : [];
+          const doneCount = topics.filter(t => t.completed).length;
+          const pct = topics.length ? Math.round((doneCount / topics.length) * 100) : 0;
+          const filtered = topics.filter(t => {
+            if (topicOverviewFilter === 'todo') return !t.completed;
+            if (topicOverviewFilter === 'done') return t.completed;
+            return true;
+          });
+
+          const rowsHtml = filtered.length ? filtered.map(t => `
+            <div class="topic-item ${t.completed ? 'done' : ''}">
+              <button class="topic-check ${t.completed ? 'checked' : ''}" data-ov-toggle="${s.id}|${t.id}" type="button" aria-label="Toggle completed">
+                ${t.completed ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </button>
+              <div class="topic-body" data-ov-edit="${s.id}|${t.id}">
+                <div class="topic-title-row">
+                  ${t.week ? `<span class="week-tag">${escapeHtml(t.week)}</span>` : ''}
+                  <span class="topic-title">${escapeHtml(t.title)}</span>
+                </div>
+                ${t.note ? `<div class="topic-note">${escapeHtml(t.note)}</div>` : ''}
+              </div>
+              <button class="icon-btn" data-ov-del="${s.id}|${t.id}" title="Delete topic" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          `).join('') : `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px 6px;">${topics.length ? 'No topics match this filter.' : 'No topics yet — tap + Add.'}</div>`;
+
+          return `
+            <div class="topics-subj-card">
+              <div class="topics-subj-head">
+                <div class="topics-subj-title">
+                  <span class="color-dot" style="background:${s.color};width:11px;height:11px;"></span>
+                  <span>${escapeHtml(s.name)}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  <span class="tabular" style="font-size:11px;font-weight:700;color:${doneCount === topics.length && topics.length ? 'var(--green)' : 'var(--text-dim)'};">${doneCount}/${topics.length}</span>
+                  <button class="manual-pill" data-ov-add="${s.id}" type="button">+ Add</button>
+                </div>
+              </div>
+              <div class="mini-track" style="margin-bottom:10px;">
+                <div class="mini-fill" style="width:${pct}%;background:${s.color};"></div>
+              </div>
+              <div class="topic-list" style="margin:0;">${rowsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-ov-add]').forEach(btn => {
+          btn.addEventListener('click', () => openTopicsModal(btn.dataset.ovAdd));
+        });
+        grid.querySelectorAll('[data-ov-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [sid, tid] = btn.dataset.ovToggle.split('|');
+            const subj = state.subjects.find(x => x.id === sid);
+            const topic = subj && subj.topics.find(x => x.id === tid);
+            if (!topic) return;
+            topic.completed = !topic.completed;
+            topic.updatedAt = Date.now();
+            subj.updatedAt = Date.now();
+            saveState(true);
+            renderTopicsOverview();
+            renderSubjectsTab();
+          });
+        });
+        grid.querySelectorAll('[data-ov-edit]').forEach(el => {
+          el.addEventListener('click', () => {
+            const [sid, tid] = el.dataset.ovEdit.split('|');
+            openTopicsModal(sid);
+            const subj = state.subjects.find(x => x.id === sid);
+            const topic = subj && subj.topics.find(x => x.id === tid);
+            if (topic) {
+              editingTopicId = topic.id;
+              $('topicTitleInput').value = topic.title || '';
+              $('topicWeekInput').value = topic.week || '';
+              $('topicNoteInput').value = topic.note || '';
+              $('saveTopicBtn').textContent = 'Save Topic';
+              $('cancelEditTopicBtn').style.display = 'inline-flex';
+              setTimeout(() => $('topicTitleInput').focus(), 60);
+            }
+          });
+        });
+        grid.querySelectorAll('[data-ov-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [sid, tid] = btn.dataset.ovDel.split('|');
+            const subj = state.subjects.find(x => x.id === sid);
+            if (!subj) return;
+            subj.topics = subj.topics.filter(x => x.id !== tid);
+            subj.updatedAt = Date.now();
+            saveState(true);
+            renderTopicsOverview();
+            renderSubjectsTab();
+          });
+        });
+      }
 
       function openTopicsModal(subjectId) {
         activeTopicsSubjId = subjectId;
@@ -3196,6 +3374,7 @@
             subj.updatedAt = Date.now();
             saveState(true);
             renderTopicsModal();
+            renderTopicsOverview();
             renderSubjectsTab();
           });
         });
@@ -3221,6 +3400,7 @@
             if (editingTopicId === btn.dataset.delTopic) resetTopicForm();
             saveState(true);
             renderTopicsModal();
+            renderTopicsOverview();
             renderSubjectsTab();
           });
         });
@@ -3260,6 +3440,7 @@
         saveState(true);
         resetTopicForm();
         renderTopicsModal();
+        renderTopicsOverview();
         renderSubjectsTab();
       }
 
@@ -3317,6 +3498,7 @@
         renderSubjectPicker();
         renderTimer();
         renderTodayLog();
+        renderTopicsOverview();
         renderStats();
         renderSubjectsTab();
       }
@@ -3328,8 +3510,17 @@
           document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
           btn.classList.add('active');
           $('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'topics') renderTopicsOverview();
           if (btn.dataset.tab === 'stats') renderStats();
           if (btn.dataset.tab === 'subjects') renderSubjectsTab();
+        });
+      });
+
+      document.querySelectorAll('[data-topic-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          topicOverviewFilter = btn.dataset.topicFilter;
+          document.querySelectorAll('[data-topic-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderTopicsOverview();
         });
       });
 
@@ -3404,7 +3595,8 @@
       });
 
       // Exam Countdown & Mini Calendar events
-      $('examCountdownBanner').addEventListener('click', openCalendarModal);
+      $('nextExamCard').addEventListener('click', openCalendarModal);
+      $('nextDeadlineCard').addEventListener('click', openCalendarModal);
       $('closeCalendarBtn').addEventListener('click', () => $('calendarModal').classList.remove('open'));
       $('calPrevBtn').addEventListener('click', () => {
         calViewMonth--;

@@ -14,17 +14,23 @@ struct ContentView: View {
                 }
                 .tag(0)
 
+            TopicsTabView(storage: storage)
+                .tabItem {
+                    Label("Topics", systemImage: "checklist")
+                }
+                .tag(1)
+
             StatsTabView(storage: storage, timerVM: timerVM)
                 .tabItem {
                     Label("Stats", systemImage: "chart.bar.fill")
                 }
-                .tag(1)
+                .tag(2)
 
             SubjectsTabView(storage: storage, timerVM: timerVM, syncManager: syncManager)
                 .tabItem {
                     Label("Subjects", systemImage: "books.vertical.fill")
                 }
-                .tag(2)
+                .tag(3)
         }
         .tint(AppTheme.blue)
         .background(AppTheme.background.ignoresSafeArea())

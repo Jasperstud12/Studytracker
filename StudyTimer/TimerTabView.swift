@@ -225,111 +225,84 @@ struct TimerTabView: View {
     // MARK: - Subviews
 
     private var examCountdownBanner: some View {
-        let next = storage.nextUpcomingExamOrDeadline
-        let diff = next?.daysUntil ?? -1
-        let boxColor: Color = {
-            if next == nil { return AppTheme.blue }
-            if diff <= 7 { return AppTheme.danger }
-            if diff <= 21 { return AppTheme.amber }
-            return AppTheme.blue
+        HStack(spacing: 10) {
+            countdownMiniCard(
+                item: storage.nextUpcomingExam,
+                word: "exam",
+                accent: AppTheme.danger,
+                textAccent: Color(hex: "#FCA5A5")
+            )
+            countdownMiniCard(
+                item: storage.nextUpcomingDeadline,
+                word: "deadline",
+                accent: AppTheme.blue,
+                textAccent: Color(hex: "#93C5FD")
+            )
+        }
+    }
+
+    private func countdownMiniCard(item: DeadlineEvent?, word: String, accent: Color, textAccent: Color) -> some View {
+        let diff = item?.daysUntil ?? -1
+        let headline: String = {
+            guard item != nil else { return "Next \(word): none" }
+            if diff == 0 { return "Next \(word) is today" }
+            if diff == 1 { return "Next \(word) in 1 day" }
+            return "Next \(word) in \(diff) days"
         }()
-        let daysNum: String = {
-            guard next != nil else { return "--" }
-            return diff == 0 ? "TODAY" : "\(diff)"
-        }()
-        let daysLbl: String = {
-            guard next != nil else { return "DAYS" }
-            if diff == 0 { return "EXAM" }
-            return diff == 1 ? "DAY" : "DAYS"
-        }()
-        let subj = next.flatMap { subjectMap[$0.subjectId] }
-        let dateStr = next?.parsedDate?.formatted(.dateTime.month(.abbreviated).day()) ?? (next?.date ?? "")
+        let subj = item.flatMap { subjectMap[$0.subjectId] }
+        let dateStr = item?.parsedDate?.formatted(.dateTime.month(.abbreviated).day()) ?? (item?.date ?? "")
 
         return Button {
             Haptics.impact(.light)
             showCalendarSheet = true
         } label: {
-            HStack(spacing: 11) {
-                VStack(spacing: 1) {
-                    Text(daysNum)
-                        .font(.system(size: 16, weight: .heavy))
-                        .monospacedDigit()
-                        .foregroundStyle(boxColor)
-                    Text(daysLbl)
-                        .font(.system(size: 9, weight: .bold))
-                        .tracking(0.6)
-                        .foregroundStyle(AppTheme.textSecondary)
-                }
-                .frame(minWidth: 54)
-                .padding(.vertical, 6)
-                .padding(.horizontal, 6)
-                .background(boxColor.opacity(0.15))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .stroke(boxColor.opacity(0.32), lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(headline)
+                    .font(.system(size: 13, weight: .heavy))
+                    .monospacedDigit()
+                    .foregroundStyle(item != nil ? textAccent : AppTheme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    if let next {
-                        Text("\(next.isExam ? "Next Exam" : "Next Deadline"): \(next.title)")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(AppTheme.textPrimary)
-                            .lineLimit(1)
-
-                        HStack(spacing: 5) {
-                            if let subj {
-                                Circle()
-                                    .fill(subj.color)
-                                    .frame(width: 7, height: 7)
-                                Text(subj.name)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(AppTheme.textSecondary)
-                                    .lineLimit(1)
-                                Text("•")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(AppTheme.textMuted)
-                            }
-                            Text(dateStr)
-                                .font(.system(size: 11))
-                                .foregroundStyle(AppTheme.textSecondary)
+                if let item {
+                    HStack(spacing: 4) {
+                        if let subj {
+                            Circle()
+                                .fill(subj.color)
+                                .frame(width: 7, height: 7)
                         }
-                    } else {
-                        Text("No upcoming exams yet")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(AppTheme.textPrimary)
-                        Text("Tap to open calendar & add exam dates")
+                        Text("\(item.title) • \(dateStr)")
                             .font(.system(size: 11))
-                            .foregroundStyle(AppTheme.textMuted)
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .lineLimit(1)
+                    }
+                } else {
+                    Text("Tap to open calendar")
+                        .font(.system(size: 11))
+                        .foregroundStyle(AppTheme.textMuted)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background(
+                ZStack {
+                    AppTheme.card
+                    if item != nil {
+                        LinearGradient(
+                            colors: [accent.opacity(0.11), .clear],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     }
                 }
-
-                Spacer(minLength: 4)
-
-                HStack(spacing: 4) {
-                    Image(systemName: "calendar")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Calendar")
-                        .font(.system(size: 11, weight: .semibold))
-                }
-                .foregroundStyle(AppTheme.textSecondary)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .background(AppTheme.cardElevated)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(AppTheme.border, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            .padding(.horizontal, 13)
-            .padding(.vertical, 10)
-            .background(AppTheme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(next != nil ? boxColor.opacity(0.32) : AppTheme.border, lineWidth: 1)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    .stroke(item != nil ? accent.opacity(0.32) : AppTheme.border, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
         }
         .buttonStyle(.plain)
     }

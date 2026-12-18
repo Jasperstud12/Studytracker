@@ -228,11 +228,18 @@ final class StorageManager {
         persist(notifySync: true)
     }
 
-    var nextUpcomingExamOrDeadline: DeadlineEvent? {
-        let upcoming = deadlines
-            .filter { ($0.daysUntil ?? -1) >= 0 }
+    var nextUpcomingExam: DeadlineEvent? {
+        deadlines
+            .filter { $0.isExam && ($0.daysUntil ?? -1) >= 0 }
             .sorted { ($0.daysUntil ?? Int.max) < ($1.daysUntil ?? Int.max) }
-        return upcoming.first(where: { $0.isExam }) ?? upcoming.first
+            .first
+    }
+
+    var nextUpcomingDeadline: DeadlineEvent? {
+        deadlines
+            .filter { !$0.isExam && ($0.daysUntil ?? -1) >= 0 }
+            .sorted { ($0.daysUntil ?? Int.max) < ($1.daysUntil ?? Int.max) }
+            .first
     }
 
     // MARK: - Timer State Persistence
