@@ -944,6 +944,196 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Exam Countdown Banner */
+    .exam-banner {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.10), rgba(59, 130, 246, 0.08)), var(--card);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font);
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .exam-banner:hover { border-color: rgba(239, 68, 68, 0.5); }
+    .exam-banner.empty {
+      background: var(--card);
+      border-color: var(--border);
+    }
+    .exam-banner-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .exam-days-box {
+      min-width: 54px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .exam-days-box.soon { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.35); }
+    .exam-days-box.calm { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.32); }
+    .exam-days-num { font-size: 16px; font-weight: 800; line-height: 1.05; display: block; color: #FCA5A5; }
+    .exam-days-box.soon .exam-days-num { color: #FCD34D; }
+    .exam-days-box.calm .exam-days-num { color: #93C5FD; }
+    .exam-days-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+    .exam-banner-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .exam-banner-sub { font-size: 11px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .cal-trigger-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Mini Calendar Modal */
+    .modal-sheet.tall { max-height: 86vh; overflow-y: auto; scrollbar-width: none; }
+    .modal-sheet.tall::-webkit-scrollbar { display: none; }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-month { font-size: 15px; font-weight: 700; }
+    .cal-nav-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-weekdays {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .cal-day:hover { background: rgba(255, 255, 255, 0.05); }
+    .cal-day.other { opacity: 0.25; }
+    .cal-day.today { border-color: var(--blue); color: #93C5FD; }
+    .cal-day.selected { background: rgba(59, 130, 246, 0.22); border-color: var(--blue); }
+    .cal-dots { display: flex; gap: 3px; height: 5px; align-items: center; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .deadline-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .deadline-item {
+      background: #0D1018;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .deadline-item:hover { border-color: #2E364D; }
+    .kind-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .kind-pill.exam { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; }
+    .kind-pill.deadline { background: rgba(59, 130, 246, 0.16); color: #93C5FD; }
+
+    /* Subject Topics / Syllabus Checklist */
+    .subj-topics-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 9px;
+      padding: 8px 10px;
+      background: #0D1018;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .subj-topics-bar:hover { border-color: #2C344A; }
+    .topic-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+    .topic-item {
+      background: #0D1018;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .topic-item.done { opacity: 0.72; }
+    .topic-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #374151;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #052E16;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .topic-check.checked { background: var(--green); border-color: var(--green); }
+    .topic-body { flex: 1; min-width: 0; cursor: pointer; }
+    .topic-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .topic-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .topic-item.done .topic-title { text-decoration: line-through; color: var(--text-dim); }
+    .week-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      color: #93C5FD;
+    }
+    .topic-note { font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.35; }
   </style>
 </head>
 <body>
@@ -974,6 +1164,24 @@
             <span id="todayChip" class="section-badge tabular">Today: 0m</span>
           </div>
         </div>
+
+        <!-- Next Exam Countdown Banner (Opens Mini Calendar & Deadlines) -->
+        <button id="examCountdownBanner" class="exam-banner empty" type="button">
+          <span class="exam-banner-left">
+            <span id="examDaysBox" class="exam-days-box calm">
+              <span id="examDaysNum" class="exam-days-num tabular">--</span>
+              <span id="examDaysLbl" class="exam-days-lbl">DAYS</span>
+            </span>
+            <span style="min-width:0;">
+              <span id="examBannerTitle" class="exam-banner-title">No upcoming exams yet</span>
+              <span id="examBannerSub" class="exam-banner-sub">Tap to open calendar &amp; add exam dates</span>
+            </span>
+          </span>
+          <span class="cal-trigger-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Calendar</span>
+          </span>
+        </button>
 
         <div class="timer-layout">
           <div>
@@ -1294,6 +1502,103 @@
         <button id="deleteSessionEditorBtn" class="btn btn-danger btn-sm" style="width:100%;margin-top:10px;display:none;" type="button">Delete Session</button>
       </div>
     </div>
+
+    <!-- Mini Calendar & Deadlines Modal -->
+    <div id="calendarModal" class="modal-backdrop">
+      <div class="modal-sheet tall">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="modal-title" style="margin-bottom:0;">Exams &amp; Deadlines</div>
+          <button id="addDeadlineBtn" class="btn btn-primary btn-sm" type="button">+ Add</button>
+        </div>
+
+        <div class="cal-header">
+          <button id="calPrevBtn" class="cal-nav-btn" type="button">&lsaquo;</button>
+          <span id="calMonthLabel" class="cal-month">December 2026</span>
+          <button id="calNextBtn" class="cal-nav-btn" type="button">&rsaquo;</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+
+        <div id="calDayFilterBar" style="display:none;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--text-dim);">
+          <span id="calSelectedDayLabel"></span>
+          <div style="display:flex;gap:8px;">
+            <button id="calAddOnDayBtn" class="text-btn" style="color:var(--blue);" type="button">+ Add on date</button>
+            <button id="calClearDayBtn" class="text-btn" type="button">Show all</button>
+          </div>
+        </div>
+
+        <div id="deadlinesList" class="deadline-list"></div>
+
+        <button id="closeCalendarBtn" class="btn btn-ghost btn-sm" style="width:100%;margin-top:14px;" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Add / Edit Deadline Modal -->
+    <div id="deadlineEditorModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div id="deadlineEditorTitle" class="modal-title">Add Exam / Deadline</div>
+        <label class="field-label" for="dlTitleInput">Title</label>
+        <input id="dlTitleInput" class="input" type="text" placeholder="e.g., Wind Energy Exam, Report 1..." maxlength="64" />
+        <div class="duration-grid">
+          <div>
+            <label class="field-label" for="dlKindSelect">Type</label>
+            <select id="dlKindSelect" class="input">
+              <option value="exam">Exam</option>
+              <option value="deadline">Deadline</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="dlDateInput">Date</label>
+            <input id="dlDateInput" class="input tabular" type="date" />
+          </div>
+        </div>
+        <label class="field-label" for="dlSubjectSelect">Subject / Project</label>
+        <select id="dlSubjectSelect" class="input"></select>
+        <label class="field-label" for="dlNoteInput">Optional Note</label>
+        <input id="dlNoteInput" class="input" type="text" placeholder="e.g., Chapters 1-7, Room Hall B..." maxlength="120" />
+        <div class="btn-row">
+          <button id="cancelDeadlineBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="saveDeadlineBtn" class="btn btn-primary" type="button">Save</button>
+        </div>
+        <button id="deleteDeadlineBtn" class="btn btn-danger btn-sm" style="width:100%;margin-top:10px;display:none;" type="button">Delete</button>
+      </div>
+    </div>
+
+    <!-- Per-Subject Topics / Syllabus Checklist Modal -->
+    <div id="topicsModal" class="modal-backdrop">
+      <div class="modal-sheet tall">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span id="topicsModalDot" class="color-dot" style="width:12px;height:12px;"></span>
+            <div id="topicsModalTitle" class="modal-title" style="margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Topics</div>
+          </div>
+          <span id="topicsProgressText" class="section-badge tabular" style="font-size:11px;">0/0</span>
+        </div>
+
+        <div class="progress-track" style="height:7px;margin-bottom:12px;">
+          <div id="topicsProgressFill" class="progress-fill" style="width:0%;"></div>
+        </div>
+
+        <!-- Quick Add / Edit Topic Form -->
+        <div style="background:#0D1018;border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;">
+          <div style="display:grid;grid-template-columns:1fr 84px;gap:8px;">
+            <input id="topicTitleInput" class="input" style="margin-bottom:8px;" type="text" placeholder="Subsubject / lecture (e.g., 7. BEM theory)" maxlength="80" />
+            <input id="topicWeekInput" class="input" style="margin-bottom:8px;" type="text" placeholder="Week" maxlength="16" />
+          </div>
+          <input id="topicNoteInput" class="input" style="margin-bottom:8px;" type="text" placeholder="Optional note (e.g., hard exercise not done)" maxlength="140" />
+          <div class="btn-row">
+            <button id="cancelEditTopicBtn" class="btn btn-ghost btn-sm" style="display:none;" type="button">Cancel Edit</button>
+            <button id="saveTopicBtn" class="btn btn-primary btn-sm" style="flex:1;" type="button">+ Add Topic</button>
+          </div>
+        </div>
+
+        <div id="topicsList" class="topic-list"></div>
+
+        <button id="closeTopicsBtn" class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px;" type="button">Done</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1331,9 +1636,11 @@
 
       function defaultState() {
         return {
-          subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+          subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)).map(s => ({ ...s, topics: [] })),
           sessions: [],
           deletedSessionIds: [],
+          deadlines: [],
+          deletedDeadlineIds: [],
           activeSubjectId: DEFAULT_SUBJECTS[0].id,
           isDemoData: false,
           timer: {
@@ -1358,9 +1665,12 @@
           return {
             ...base,
             ...parsed,
-            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : base.subjects,
+            subjects: (Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : base.subjects)
+              .map(s => ({ ...s, topics: Array.isArray(s.topics) ? s.topics : [] })),
             sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
             deletedSessionIds: Array.isArray(parsed.deletedSessionIds) ? parsed.deletedSessionIds : [],
+            deadlines: Array.isArray(parsed.deadlines) ? parsed.deadlines : [],
+            deletedDeadlineIds: Array.isArray(parsed.deletedDeadlineIds) ? parsed.deletedDeadlineIds : [],
             timer: { ...base.timer, ...(parsed.timer || {}) }
           };
         } catch {
@@ -1470,7 +1780,8 @@
             note: s.note || '',
             archived: Boolean(s.archived),
             sortOrder: typeof s.sortOrder === 'number' ? s.sortOrder : idx,
-            updatedAt: s.updatedAt || 0
+            updatedAt: s.updatedAt || 0,
+            topics: Array.isArray(s.topics) ? s.topics : []
           })),
           sessions: state.sessions.map(s => ({
             id: s.id,
@@ -1481,17 +1792,28 @@
             note: s.note || '',
             updatedAt: s.updatedAt || s.endTime || 0
           })),
-          deletedSessionIds: (state.deletedSessionIds || []).slice(-500)
+          deletedSessionIds: (state.deletedSessionIds || []).slice(-500),
+          deadlines: (state.deadlines || []).map(d => ({
+            id: d.id,
+            title: d.title,
+            subjectId: d.subjectId || '',
+            date: d.date,
+            kind: d.kind || 'exam',
+            note: d.note || '',
+            updatedAt: d.updatedAt || 0
+          })),
+          deletedDeadlineIds: (state.deletedDeadlineIds || []).slice(-500)
         }, null, 2);
       }
 
       function mergeRemotePayload(remote) {
         if (!remote || typeof remote !== 'object') return false;
         const deletedSet = new Set([...(state.deletedSessionIds || []), ...(Array.isArray(remote.deletedSessionIds) ? remote.deletedSessionIds : [])]);
+        const deletedDlSet = new Set([...(state.deletedDeadlineIds || []), ...(Array.isArray(remote.deletedDeadlineIds) ? remote.deletedDeadlineIds : [])]);
 
-        // Merge subjects by id
+        // Merge subjects by id (including topics)
         const subjMap = new Map();
-        (state.subjects || []).forEach(s => subjMap.set(s.id, s));
+        (state.subjects || []).forEach(s => subjMap.set(s.id, { ...s, topics: Array.isArray(s.topics) ? s.topics : [] }));
         if (Array.isArray(remote.subjects)) {
           remote.subjects.forEach((rs, idx) => {
             const norm = {
@@ -1501,7 +1823,8 @@
               note: rs.note || '',
               archived: Boolean(rs.archived),
               sortOrder: typeof rs.sortOrder === 'number' ? rs.sortOrder : idx,
-              updatedAt: rs.updatedAt || 0
+              updatedAt: rs.updatedAt || 0,
+              topics: Array.isArray(rs.topics) ? rs.topics : []
             };
             const local = subjMap.get(norm.id);
             if (!local || norm.updatedAt >= (local.updatedAt || 0)) {
@@ -1536,9 +1859,36 @@
         }
         const mergedSessions = Array.from(sessMap.values()).sort((a, b) => b.endTime - a.endTime);
 
-        state.subjects = mergedSubjects.length ? mergedSubjects : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+        // Merge deadlines by id, respecting deletions
+        const dlMap = new Map();
+        (state.deadlines || []).forEach(d => {
+          if (!deletedDlSet.has(d.id)) dlMap.set(d.id, d);
+        });
+        if (Array.isArray(remote.deadlines)) {
+          remote.deadlines.forEach(rd => {
+            if (!rd || !rd.id || deletedDlSet.has(rd.id)) return;
+            const norm = {
+              id: rd.id,
+              title: rd.title,
+              subjectId: rd.subjectId || '',
+              date: rd.date,
+              kind: rd.kind || 'exam',
+              note: rd.note || '',
+              updatedAt: rd.updatedAt || 0
+            };
+            const local = dlMap.get(norm.id);
+            if (!local || norm.updatedAt >= (local.updatedAt || 0)) {
+              dlMap.set(norm.id, norm);
+            }
+          });
+        }
+        const mergedDeadlines = Array.from(dlMap.values()).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        state.subjects = mergedSubjects.length ? mergedSubjects : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)).map(s => ({ ...s, topics: [] }));
         state.sessions = mergedSessions;
         state.deletedSessionIds = Array.from(deletedSet).slice(-500);
+        state.deadlines = mergedDeadlines;
+        state.deletedDeadlineIds = Array.from(deletedDlSet).slice(-500);
         if (!state.subjects.some(s => s.id === state.activeSubjectId && !s.archived)) {
           state.activeSubjectId = (state.subjects.find(s => !s.archived) || state.subjects[0]).id;
         }
@@ -2331,7 +2681,11 @@
         const active = state.subjects.filter(s => !s.archived);
         const archived = state.subjects.filter(s => s.archived);
 
-        const cardHtml = s => `
+        const cardHtml = s => {
+          const topics = Array.isArray(s.topics) ? s.topics : [];
+          const doneCount = topics.filter(t => t.completed).length;
+          const pct = topics.length ? Math.round((doneCount / topics.length) * 100) : 0;
+          return `
           <div class="subj-card">
             <div class="subj-top">
               <div class="subj-name-wrap">
@@ -2341,16 +2695,33 @@
               <span class="subj-hours tabular">${fmtHoursDec(totals[s.id] || 0)}</span>
             </div>
             <input class="subj-note-input" data-note-id="${s.id}" type="text" value="${escapeHtml(s.note || '')}" placeholder="Add a pinned study note or goal..." />
+            <div class="subj-topics-bar" data-open-topics="${s.id}" role="button" tabindex="0">
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                  <span style="font-weight:600;color:var(--text);">Topics Checklist</span>
+                  <span class="tabular" style="color:${doneCount === topics.length && topics.length > 0 ? 'var(--green)' : 'var(--text-dim)'};font-weight:600;">${topics.length ? `${doneCount}/${topics.length} (${pct}%)` : 'Add topics'}</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill" style="width:${pct}%;background:${s.color};"></div>
+                </div>
+              </div>
+              <svg class="log-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
             <div class="subj-actions">
               <button class="text-btn" data-edit-subj="${s.id}" type="button">Edit</button>
               <button class="text-btn" data-archive-subj="${s.id}" type="button">${s.archived ? 'Restore' : 'Archive'}</button>
             </div>
           </div>
-        `;
+          `;
+        };
 
         $('subjectsList').innerHTML = active.map(cardHtml).join('');
         $('archivedSection').style.display = archived.length ? 'block' : 'none';
         $('archivedList').innerHTML = archived.map(cardHtml).join('');
+
+        document.querySelectorAll('[data-open-topics]').forEach(el => {
+          el.addEventListener('click', () => openTopicsModal(el.dataset.openTopics));
+        });
 
         document.querySelectorAll('[data-note-id]').forEach(inp => {
           inp.addEventListener('change', () => {
@@ -2511,13 +2882,390 @@
         showToast(`Loaded ${sessions.length} sample sessions`);
       }
 
+      // --- Exam Countdown & Mini Calendar ---
+      let calViewYear = new Date().getFullYear();
+      let calViewMonth = new Date().getMonth();
+      let calSelectedDate = null;
+      let editingDeadlineId = null;
+
+      function parseYMD(ymd) {
+        const [y, m, d] = String(ymd || '').split('-').map(Number);
+        if (!y || !m || !d) return null;
+        return new Date(y, m - 1, d);
+      }
+
+      function daysUntil(ymd) {
+        const target = parseYMD(ymd);
+        if (!target) return null;
+        const today = startOfDay(new Date());
+        return Math.round((target.getTime() - today.getTime()) / 86400000);
+      }
+
+      function renderExamBanner() {
+        const banner = $('examCountdownBanner');
+        const box = $('examDaysBox');
+        const upcoming = (state.deadlines || [])
+          .map(d => ({ ...d, diff: daysUntil(d.date) }))
+          .filter(d => d.diff !== null && d.diff >= 0)
+          .sort((a, b) => a.diff - b.diff);
+
+        // Prefer nearest upcoming exam; fall back to nearest deadline
+        const nextExam = upcoming.find(d => d.kind === 'exam') || upcoming[0];
+
+        if (!nextExam) {
+          banner.classList.add('empty');
+          box.className = 'exam-days-box calm';
+          $('examDaysNum').textContent = '--';
+          $('examDaysLbl').textContent = 'DAYS';
+          $('examBannerTitle').textContent = 'No upcoming exams yet';
+          $('examBannerSub').innerHTML = 'Tap to open calendar &amp; add exam dates';
+          return;
+        }
+
+        banner.classList.remove('empty');
+        box.className = 'exam-days-box' + (nextExam.diff <= 7 ? '' : nextExam.diff <= 21 ? ' soon' : ' calm');
+        $('examDaysNum').textContent = nextExam.diff === 0 ? 'TODAY' : String(nextExam.diff);
+        $('examDaysLbl').textContent = nextExam.diff === 0 ? 'EXAM' : (nextExam.diff === 1 ? 'DAY' : 'DAYS');
+
+        const subj = nextExam.subjectId ? state.subjects.find(s => s.id === nextExam.subjectId) : null;
+        const dt = parseYMD(nextExam.date);
+        const dtStr = dt ? dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) : nextExam.date;
+        const prefix = nextExam.kind === 'exam' ? 'Next Exam' : 'Next Deadline';
+        $('examBannerTitle').textContent = `${prefix}: ${nextExam.title}`;
+        $('examBannerSub').innerHTML = `${subj ? `<span class="color-dot" style="width:7px;height:7px;background:${subj.color};"></span><span>${escapeHtml(subj.name)}</span><span>•</span>` : ''}<span>${dtStr}</span>`;
+      }
+
+      function openCalendarModal() {
+        const now = new Date();
+        calViewYear = now.getFullYear();
+        calViewMonth = now.getMonth();
+        calSelectedDate = null;
+        renderCalendarModal();
+        $('calendarModal').classList.add('open');
+      }
+
+      function renderCalendarModal() {
+        const monthDate = new Date(calViewYear, calViewMonth, 1);
+        $('calMonthLabel').textContent = monthDate.toLocaleDateString([], { month: 'long', year: 'numeric' });
+
+        const firstDow = (monthDate.getDay() + 6) % 7; // Mon=0..Sun=6
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+        const todayStr = dateKey(new Date());
+
+        const byDate = {};
+        (state.deadlines || []).forEach(d => {
+          (byDate[d.date] = byDate[d.date] || []).push(d);
+        });
+
+        let cells = '';
+        const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+        for (let i = 0; i < totalCells; i++) {
+          let y = calViewYear, m = calViewMonth, dayNum = 0, isOther = false;
+          if (i < firstDow) {
+            isOther = true;
+            dayNum = prevMonthDays - firstDow + 1 + i;
+            m = calViewMonth - 1;
+            if (m < 0) { m = 11; y--; }
+          } else if (i >= firstDow + daysInMonth) {
+            isOther = true;
+            dayNum = i - (firstDow + daysInMonth) + 1;
+            m = calViewMonth + 1;
+            if (m > 11) { m = 0; y++; }
+          } else {
+            dayNum = i - firstDow + 1;
+          }
+          const key = `${y}-${pad(m + 1)}-${pad(dayNum)}`;
+          const events = byDate[key] || [];
+          const dots = events.slice(0, 3).map(ev => {
+            const col = ev.kind === 'exam' ? '#EF4444' : '#3B82F6';
+            return `<span class="cal-dot" style="background:${col};"></span>`;
+          }).join('');
+          const cls = [
+            'cal-day',
+            isOther ? 'other' : '',
+            key === todayStr ? 'today' : '',
+            key === calSelectedDate ? 'selected' : ''
+          ].filter(Boolean).join(' ');
+          cells += `<button class="${cls}" data-cal-day="${key}" type="button"><span>${dayNum}</span><span class="cal-dots">${dots}</span></button>`;
+        }
+        $('calGrid').innerHTML = cells;
+        $('calGrid').querySelectorAll('[data-cal-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            calSelectedDate = calSelectedDate === btn.dataset.calDay ? null : btn.dataset.calDay;
+            renderCalendarModal();
+          });
+        });
+
+        // Filter bar
+        const filterBar = $('calDayFilterBar');
+        if (calSelectedDate) {
+          const dt = parseYMD(calSelectedDate);
+          $('calSelectedDayLabel').textContent = dt ? dt.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : calSelectedDate;
+          filterBar.style.display = 'flex';
+        } else {
+          filterBar.style.display = 'none';
+        }
+
+        // Deadlines list
+        const items = (state.deadlines || [])
+          .filter(d => !calSelectedDate || d.date === calSelectedDate)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        const listEl = $('deadlinesList');
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty-state" style="padding:18px 12px;">${calSelectedDate ? 'No exams or deadlines on this date.' : 'No exams or deadlines added yet. Tap <strong>+ Add</strong>.'}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(d => {
+          const subj = d.subjectId ? state.subjects.find(s => s.id === d.subjectId) : null;
+          const diff = daysUntil(d.date);
+          const dt = parseYMD(d.date);
+          const dtStr = dt ? dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) : d.date;
+          const badge = diff === 0 ? 'Today' : (diff > 0 ? `in ${diff}d` : `${Math.abs(diff)}d ago`);
+          const badgeCol = diff === 0 ? '#FCA5A5' : (diff > 0 && diff <= 7 ? '#FCD34D' : (diff < 0 ? 'var(--text-muted)' : 'var(--text-dim)'));
+          return `
+            <div class="deadline-item" data-edit-deadline="${d.id}">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="kind-pill ${d.kind === 'exam' ? 'exam' : 'deadline'}">${d.kind === 'exam' ? 'Exam' : 'Deadline'}</span>
+                  <span style="font-size:13px;font-weight:600;color:var(--text);">${escapeHtml(d.title)}</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:6px;">
+                  ${subj ? `<span class="color-dot" style="width:7px;height:7px;background:${subj.color};"></span><span>${escapeHtml(subj.name)}</span><span>•</span>` : ''}
+                  <span>${dtStr}</span>
+                  ${d.note ? `<span>• ${escapeHtml(d.note)}</span>` : ''}
+                </div>
+              </div>
+              <span class="tabular" style="font-size:12px;font-weight:700;color:${badgeCol};flex-shrink:0;">${badge}</span>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit-deadline]').forEach(el => {
+          el.addEventListener('click', () => openDeadlineEditor(el.dataset.editDeadline));
+        });
+      }
+
+      function openDeadlineEditor(id = null, presetDate = null) {
+        editingDeadlineId = id;
+        const existing = id ? (state.deadlines || []).find(d => d.id === id) : null;
+        const sel = $('dlSubjectSelect');
+        sel.innerHTML = `<option value="">General / No Subject</option>` + state.subjects
+          .filter(s => !s.archived || (existing && existing.subjectId === s.id))
+          .map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+        if (existing) {
+          $('deadlineEditorTitle').textContent = 'Edit Exam / Deadline';
+          $('dlTitleInput').value = existing.title;
+          $('dlKindSelect').value = existing.kind || 'exam';
+          $('dlDateInput').value = existing.date;
+          sel.value = existing.subjectId || '';
+          $('dlNoteInput').value = existing.note || '';
+          $('deleteDeadlineBtn').style.display = 'inline-flex';
+        } else {
+          $('deadlineEditorTitle').textContent = 'Add Exam / Deadline';
+          $('dlTitleInput').value = '';
+          $('dlKindSelect').value = 'exam';
+          $('dlDateInput').value = presetDate || calSelectedDate || dateKey(new Date());
+          sel.value = state.activeSubjectId || '';
+          $('dlNoteInput').value = '';
+          $('deleteDeadlineBtn').style.display = 'none';
+        }
+        $('deadlineEditorModal').classList.add('open');
+        setTimeout(() => $('dlTitleInput').focus(), 60);
+      }
+
+      function saveDeadlineEditor() {
+        const title = $('dlTitleInput').value.trim();
+        const date = $('dlDateInput').value;
+        if (!title) { showToast('Enter a title'); return; }
+        if (!date) { showToast('Pick a date'); return; }
+        const kind = $('dlKindSelect').value || 'exam';
+        const subjectId = $('dlSubjectSelect').value || '';
+        const note = $('dlNoteInput').value.trim();
+        const now = Date.now();
+
+        if (editingDeadlineId) {
+          const existing = (state.deadlines || []).find(d => d.id === editingDeadlineId);
+          if (existing) {
+            existing.title = title;
+            existing.date = date;
+            existing.kind = kind;
+            existing.subjectId = subjectId;
+            existing.note = note;
+            existing.updatedAt = now;
+          }
+          showToast('Updated');
+        } else {
+          state.deadlines = state.deadlines || [];
+          state.deadlines.push({
+            id: 'dl_' + now + '_' + Math.random().toString(36).slice(2, 6),
+            title,
+            date,
+            kind,
+            subjectId,
+            note,
+            updatedAt: now
+          });
+          showToast(kind === 'exam' ? 'Exam added' : 'Deadline added');
+        }
+        saveState(true);
+        $('deadlineEditorModal').classList.remove('open');
+        editingDeadlineId = null;
+        renderExamBanner();
+        if ($('calendarModal').classList.contains('open')) renderCalendarModal();
+      }
+
+      function deleteDeadlineEditor() {
+        if (!editingDeadlineId) return;
+        state.deadlines = (state.deadlines || []).filter(d => d.id !== editingDeadlineId);
+        state.deletedDeadlineIds = [...new Set([...(state.deletedDeadlineIds || []), editingDeadlineId])].slice(-500);
+        saveState(true);
+        $('deadlineEditorModal').classList.remove('open');
+        editingDeadlineId = null;
+        renderExamBanner();
+        if ($('calendarModal').classList.contains('open')) renderCalendarModal();
+        showToast('Removed');
+      }
+
+      // --- Per-Subject Topics / Syllabus Checklist ---
+      let activeTopicsSubjId = null;
+      let editingTopicId = null;
+
+      function openTopicsModal(subjectId) {
+        activeTopicsSubjId = subjectId;
+        editingTopicId = null;
+        resetTopicForm();
+        renderTopicsModal();
+        $('topicsModal').classList.add('open');
+      }
+
+      function resetTopicForm() {
+        editingTopicId = null;
+        $('topicTitleInput').value = '';
+        $('topicWeekInput').value = '';
+        $('topicNoteInput').value = '';
+        $('saveTopicBtn').textContent = '+ Add Topic';
+        $('cancelEditTopicBtn').style.display = 'none';
+      }
+
+      function renderTopicsModal() {
+        const subj = state.subjects.find(s => s.id === activeTopicsSubjId);
+        if (!subj) return;
+        const topics = Array.isArray(subj.topics) ? subj.topics : [];
+        const doneCount = topics.filter(t => t.completed).length;
+        const pct = topics.length ? Math.round((doneCount / topics.length) * 100) : 0;
+
+        $('topicsModalDot').style.background = subj.color;
+        $('topicsModalTitle').textContent = subj.name;
+        $('topicsProgressText').textContent = `${doneCount}/${topics.length} (${pct}%)`;
+        $('topicsProgressFill').style.width = `${pct}%`;
+
+        const list = $('topicsList');
+        if (!topics.length) {
+          list.innerHTML = `<div class="empty-state" style="padding:18px 12px;">No subsubjects/topics yet.<br/>Add your weekly lectures or chapters above!</div>`;
+          return;
+        }
+
+        list.innerHTML = topics.map(t => `
+          <div class="topic-item ${t.completed ? 'done' : ''}">
+            <button class="topic-check ${t.completed ? 'checked' : ''}" data-toggle-topic="${t.id}" type="button" aria-label="Toggle completed">
+              ${t.completed ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </button>
+            <div class="topic-body" data-edit-topic="${t.id}">
+              <div class="topic-title-row">
+                ${t.week ? `<span class="week-tag">${escapeHtml(t.week)}</span>` : ''}
+                <span class="topic-title">${escapeHtml(t.title)}</span>
+              </div>
+              ${t.note ? `<div class="topic-note">${escapeHtml(t.note)}</div>` : ''}
+            </div>
+            <button class="icon-btn" data-del-topic="${t.id}" title="Delete topic" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-toggle-topic]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const topic = subj.topics.find(x => x.id === btn.dataset.toggleTopic);
+            if (!topic) return;
+            topic.completed = !topic.completed;
+            topic.updatedAt = Date.now();
+            subj.updatedAt = Date.now();
+            saveState(true);
+            renderTopicsModal();
+            renderSubjectsTab();
+          });
+        });
+
+        list.querySelectorAll('[data-edit-topic]').forEach(el => {
+          el.addEventListener('click', () => {
+            const topic = subj.topics.find(x => x.id === el.dataset.editTopic);
+            if (!topic) return;
+            editingTopicId = topic.id;
+            $('topicTitleInput').value = topic.title || '';
+            $('topicWeekInput').value = topic.week || '';
+            $('topicNoteInput').value = topic.note || '';
+            $('saveTopicBtn').textContent = 'Save Topic';
+            $('cancelEditTopicBtn').style.display = 'inline-flex';
+            $('topicTitleInput').focus();
+          });
+        });
+
+        list.querySelectorAll('[data-del-topic]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            subj.topics = subj.topics.filter(x => x.id !== btn.dataset.delTopic);
+            subj.updatedAt = Date.now();
+            if (editingTopicId === btn.dataset.delTopic) resetTopicForm();
+            saveState(true);
+            renderTopicsModal();
+            renderSubjectsTab();
+          });
+        });
+      }
+
+      function saveTopicForm() {
+        const subj = state.subjects.find(s => s.id === activeTopicsSubjId);
+        if (!subj) return;
+        const title = $('topicTitleInput').value.trim();
+        if (!title) { showToast('Enter a topic title'); return; }
+        const week = $('topicWeekInput').value.trim();
+        const note = $('topicNoteInput').value.trim();
+        const now = Date.now();
+        subj.topics = Array.isArray(subj.topics) ? subj.topics : [];
+
+        if (editingTopicId) {
+          const existing = subj.topics.find(t => t.id === editingTopicId);
+          if (existing) {
+            existing.title = title;
+            existing.week = week;
+            existing.note = note;
+            existing.updatedAt = now;
+          }
+          showToast('Topic updated');
+        } else {
+          subj.topics.push({
+            id: 'tp_' + now + '_' + Math.random().toString(36).slice(2, 6),
+            title,
+            week,
+            note,
+            completed: false,
+            updatedAt: now
+          });
+          showToast('Topic added');
+        }
+        subj.updatedAt = now;
+        saveState(true);
+        resetTopicForm();
+        renderTopicsModal();
+        renderSubjectsTab();
+      }
+
       // --- Export / Import / Reset ---
       function exportJson() {
-        const blob = new Blob([JSON.stringify({
-          exportedAt: new Date().toISOString(),
-          subjects: state.subjects,
-          sessions: state.sessions
-        }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([buildSyncPayloadJson()], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `study-timer-backup-${dateKey(new Date())}.json`;
@@ -2534,9 +3282,11 @@
             if (!Array.isArray(data.subjects) || !Array.isArray(data.sessions)) {
               throw new Error('Invalid format');
             }
-            state.subjects = data.subjects;
+            state.subjects = data.subjects.map(s => ({ ...s, topics: Array.isArray(s.topics) ? s.topics : [] }));
             state.sessions = data.sessions;
             state.deletedSessionIds = Array.isArray(data.deletedSessionIds) ? data.deletedSessionIds : [];
+            state.deadlines = Array.isArray(data.deadlines) ? data.deadlines : [];
+            state.deletedDeadlineIds = Array.isArray(data.deletedDeadlineIds) ? data.deletedDeadlineIds : [];
             state.activeSubjectId = state.subjects[0]?.id || DEFAULT_SUBJECTS[0].id;
             state.isDemoData = false;
             saveState(true);
@@ -2550,10 +3300,12 @@
       }
 
       function resetAllData() {
-        if (!confirm('Reset all subjects, notes, and logged study sessions?')) return;
+        if (!confirm('Reset all subjects, topics, deadlines, and logged study sessions?')) return;
         const oldIds = state.sessions.map(s => s.id);
+        const oldDlIds = (state.deadlines || []).map(d => d.id);
         state = defaultState();
         state.deletedSessionIds = oldIds.slice(-500);
+        state.deletedDeadlineIds = oldDlIds.slice(-500);
         saveState(true);
         renderAll();
         showToast('All data reset');
@@ -2561,6 +3313,7 @@
 
       // --- Render All ---
       function renderAll() {
+        renderExamBanner();
         renderSubjectPicker();
         renderTimer();
         renderTodayLog();
@@ -2650,8 +3403,36 @@
         }
       });
 
+      // Exam Countdown & Mini Calendar events
+      $('examCountdownBanner').addEventListener('click', openCalendarModal);
+      $('closeCalendarBtn').addEventListener('click', () => $('calendarModal').classList.remove('open'));
+      $('calPrevBtn').addEventListener('click', () => {
+        calViewMonth--;
+        if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+        renderCalendarModal();
+      });
+      $('calNextBtn').addEventListener('click', () => {
+        calViewMonth++;
+        if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+        renderCalendarModal();
+      });
+      $('addDeadlineBtn').addEventListener('click', () => openDeadlineEditor(null, calSelectedDate));
+      $('calAddOnDayBtn').addEventListener('click', () => openDeadlineEditor(null, calSelectedDate));
+      $('calClearDayBtn').addEventListener('click', () => { calSelectedDate = null; renderCalendarModal(); });
+      $('cancelDeadlineBtn').addEventListener('click', () => $('deadlineEditorModal').classList.remove('open'));
+      $('saveDeadlineBtn').addEventListener('click', saveDeadlineEditor);
+      $('deleteDeadlineBtn').addEventListener('click', deleteDeadlineEditor);
+      $('dlTitleInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveDeadlineEditor(); });
+
+      // Topics Checklist events
+      $('closeTopicsBtn').addEventListener('click', () => $('topicsModal').classList.remove('open'));
+      $('saveTopicBtn').addEventListener('click', saveTopicForm);
+      $('cancelEditTopicBtn').addEventListener('click', resetTopicForm);
+      $('topicTitleInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveTopicForm(); });
+      $('topicNoteInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveTopicForm(); });
+
       // Close modals on backdrop click
-      [$('logModal'), $('subjectModal'), $('sessionEditorModal')].forEach(m => {
+      [$('logModal'), $('subjectModal'), $('sessionEditorModal'), $('calendarModal'), $('deadlineEditorModal'), $('topicsModal')].forEach(m => {
         m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
       });
 

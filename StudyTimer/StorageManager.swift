@@ -8,6 +8,8 @@ final class StorageManager {
     var subjects: [Subject] = []
     var sessions: [StudySession] = []
     var deletedSessionIds: [String] = []
+    var deadlines: [DeadlineEvent] = []
+    var deletedDeadlineIds: [String] = []
     var timerState: TimerSnapshot = TimerSnapshot()
 
     let fileURL: URL
@@ -27,6 +29,8 @@ final class StorageManager {
             subjects = DefaultSubjects.makeDefaultList()
             sessions = []
             deletedSessionIds = []
+            deadlines = []
+            deletedDeadlineIds = []
             timerState = TimerSnapshot()
             persist(notifySync: false)
             return
@@ -46,11 +50,15 @@ final class StorageManager {
             }
             sessions = payload.sessions.sorted { $0.endTime > $1.endTime }
             deletedSessionIds = payload.deletedSessionIds ?? []
+            deadlines = (payload.deadlines ?? []).sorted { $0.date < $1.date }
+            deletedDeadlineIds = payload.deletedDeadlineIds ?? []
             timerState = payload.timer ?? TimerSnapshot()
         } catch {
             subjects = DefaultSubjects.makeDefaultList()
             sessions = []
             deletedSessionIds = []
+            deadlines = []
+            deletedDeadlineIds = []
             timerState = TimerSnapshot()
         }
     }
@@ -66,6 +74,8 @@ final class StorageManager {
             },
             sessions: sessions.sorted { $0.endTime > $1.endTime },
             deletedSessionIds: Array(deletedSessionIds.suffix(500)),
+            deadlines: deadlines.sorted { $0.date < $1.date },
+            deletedDeadlineIds: Array(deletedDeadlineIds.suffix(500)),
             timer: timerState
         )
 
@@ -115,7 +125,7 @@ final class StorageManager {
         persist(notifySync: true)
     }
 
-    // MARK: - Subject Mutations
+    // MARK: - Subject & Topic Mutations
 
     func addSubject(_ subject: Subject) {
         var copy = subject
@@ -150,6 +160,81 @@ final class StorageManager {
         }
     }
 
+    func addTopic(subjectId: String, title: String, week: String, note: String) {
+        guard let idx = subjects.firstIndex(where: { $0.id == subjectId }) else { return }
+        let now = Date().timeIntervalSince1970 * 1000.0
+        let topic = StudyTopic(title: title, week: week, note: note, completed: false, updatedAt: now)
+        subjects[idx].topics.append(topic)
+        subjects[idx].updatedAt = now
+        persist(notifySync: true)
+    }
+
+    func updateTopic(subjectId: String, topic: StudyTopic) {
+        guard let sIdx = subjects.firstIndex(where: { $0.id == subjectId }),
+              let tIdx = subjects[sIdx].topics.firstIndex(where: { $0.id == topic.id }) else { return }
+        let now = Date().timeIntervalSince1970 * 1000.0
+        var copy = topic
+        copy.updatedAt = now
+        subjects[sIdx].topics[tIdx] = copy
+        subjects[sIdx].updatedAt = now
+        persist(notifySync: true)
+    }
+
+    func toggleTopic(subjectId: String, topicId: String) {
+        guard let sIdx = subjects.firstIndex(where: { $0.id == subjectId }),
+              let tIdx = subjects[sIdx].topics.firstIndex(where: { $0.id == topicId }) else { return }
+        let now = Date().timeIntervalSince1970 * 1000.0
+        subjects[sIdx].topics[tIdx].completed.toggle()
+        subjects[sIdx].topics[tIdx].updatedAt = now
+        subjects[sIdx].updatedAt = now
+        persist(notifySync: true)
+    }
+
+    func deleteTopic(subjectId: String, topicId: String) {
+        guard let sIdx = subjects.firstIndex(where: { $0.id == subjectId }) else { return }
+        subjects[sIdx].topics.removeAll { $0.id == topicId }
+        subjects[sIdx].updatedAt = Date().timeIntervalSince1970 * 1000.0
+        persist(notifySync: true)
+    }
+
+    // MARK: - Deadline / Exam Mutations
+
+    func addDeadline(_ deadline: DeadlineEvent) {
+        var copy = deadline
+        copy.updatedAt = Date().timeIntervalSince1970 * 1000.0
+        deadlines.append(copy)
+        deadlines.sort { $0.date < $1.date }
+        persist(notifySync: true)
+    }
+
+    func updateDeadline(_ deadline: DeadlineEvent) {
+        if let idx = deadlines.firstIndex(where: { $0.id == deadline.id }) {
+            var copy = deadline
+            copy.updatedAt = Date().timeIntervalSince1970 * 1000.0
+            deadlines[idx] = copy
+            deadlines.sort { $0.date < $1.date }
+            persist(notifySync: true)
+        }
+    }
+
+    func deleteDeadline(id: String) {
+        deadlines.removeAll { $0.id == id }
+        if !deletedDeadlineIds.contains(id) {
+            deletedDeadlineIds.append(id)
+            if deletedDeadlineIds.count > 500 {
+                deletedDeadlineIds = Array(deletedDeadlineIds.suffix(500))
+            }
+        }
+        persist(notifySync: true)
+    }
+
+    var nextUpcomingExamOrDeadline: DeadlineEvent? {
+        let upcoming = deadlines
+            .filter { ($0.daysUntil ?? -1) >= 0 }
+            .sorted { ($0.daysUntil ?? Int.max) < ($1.daysUntil ?? Int.max) }
+        return upcoming.first(where: { $0.isExam }) ?? upcoming.first
+    }
+
     // MARK: - Timer State Persistence
 
     func saveTimerState(_ snapshot: TimerSnapshot) {
@@ -170,6 +255,8 @@ final class StorageManager {
             },
             sessions: sessions.sorted { $0.endTime > $1.endTime },
             deletedSessionIds: Array(deletedSessionIds.suffix(500)),
+            deadlines: deadlines.sorted { $0.date < $1.date },
+            deletedDeadlineIds: Array(deletedDeadlineIds.suffix(500)),
             timer: nil
         )
         let encoder = JSONEncoder()
@@ -179,8 +266,9 @@ final class StorageManager {
 
     func mergeRemotePayload(_ remote: StudyBackupPayload) {
         let deletedSet = Set(deletedSessionIds).union(remote.deletedSessionIds ?? [])
+        let deletedDlSet = Set(deletedDeadlineIds).union(remote.deletedDeadlineIds ?? [])
 
-        // Merge subjects by id (newest updatedAt wins)
+        // Merge subjects by id (newest updatedAt wins, including topics)
         var subjMap: [String: Subject] = [:]
         for s in subjects { subjMap[s.id] = s }
         for rs in remote.subjects {
@@ -210,9 +298,27 @@ final class StorageManager {
         }
         let mergedSessions = sessMap.values.sorted { $0.endTime > $1.endTime }
 
+        // Merge deadlines by id, respecting deletions
+        var dlMap: [String: DeadlineEvent] = [:]
+        for d in deadlines where !deletedDlSet.contains(d.id) {
+            dlMap[d.id] = d
+        }
+        for rd in (remote.deadlines ?? []) where !deletedDlSet.contains(rd.id) {
+            if let local = dlMap[rd.id] {
+                if rd.updatedAt >= local.updatedAt {
+                    dlMap[rd.id] = rd
+                }
+            } else {
+                dlMap[rd.id] = rd
+            }
+        }
+        let mergedDeadlines = dlMap.values.sorted { $0.date < $1.date }
+
         subjects = mergedSubjects.isEmpty ? DefaultSubjects.makeDefaultList() : mergedSubjects
         sessions = mergedSessions
         deletedSessionIds = Array(deletedSet.prefix(500))
+        deadlines = mergedDeadlines
+        deletedDeadlineIds = Array(deletedDlSet.prefix(500))
         if !subjects.contains(where: { $0.id == timerState.activeSubjectId && !$0.archived }),
            let first = subjects.first(where: { !$0.archived }) ?? subjects.first {
             timerState.activeSubjectId = first.id
@@ -227,6 +333,8 @@ final class StorageManager {
             subjects: subjects,
             sessions: sessions,
             deletedSessionIds: deletedSessionIds,
+            deadlines: deadlines,
+            deletedDeadlineIds: deletedDeadlineIds,
             timer: timerState
         )
     }
@@ -249,6 +357,8 @@ final class StorageManager {
         }
         sessions = payload.sessions.sorted { $0.endTime > $1.endTime }
         deletedSessionIds = payload.deletedSessionIds ?? []
+        deadlines = (payload.deadlines ?? []).sorted { $0.date < $1.date }
+        deletedDeadlineIds = payload.deletedDeadlineIds ?? []
         if let importedTimer = payload.timer {
             timerState = importedTimer
         } else if let firstActive = subjects.first(where: { !$0.archived }) ?? subjects.first {
@@ -261,9 +371,12 @@ final class StorageManager {
 
     func resetAllData() {
         let oldIds = sessions.map { $0.id }
+        let oldDlIds = deadlines.map { $0.id }
         subjects = DefaultSubjects.makeDefaultList()
         sessions = []
         deletedSessionIds = Array(Set(deletedSessionIds + oldIds).prefix(500))
+        deadlines = []
+        deletedDeadlineIds = Array(Set(deletedDeadlineIds + oldDlIds).prefix(500))
         timerState = TimerSnapshot()
         persist(notifySync: true)
     }

@@ -8,6 +8,7 @@ struct SubjectsTabView: View {
 
     @State private var showAddSubjectSheet = false
     @State private var editingSubject: Subject? = nil
+    @State private var topicsSubject: Subject? = nil
     @State private var tokenInput: String = ""
 
     @State private var isExporting = false
@@ -86,6 +87,10 @@ struct SubjectsTabView: View {
                             onSaveNote: { newNote in
                                 storage.updateSubjectNote(id: subject.id, note: newNote)
                             },
+                            onOpenTopics: {
+                                Haptics.impact(.light)
+                                topicsSubject = subject
+                            },
                             onEdit: {
                                 editingSubject = subject
                             },
@@ -112,6 +117,10 @@ struct SubjectsTabView: View {
                                 canArchive: true,
                                 onSaveNote: { newNote in
                                     storage.updateSubjectNote(id: subject.id, note: newNote)
+                                },
+                                onOpenTopics: {
+                                    Haptics.impact(.light)
+                                    topicsSubject = subject
                                 },
                                 onEdit: {
                                     editingSubject = subject
@@ -209,6 +218,9 @@ struct SubjectsTabView: View {
         }
         .sheet(item: $editingSubject) { subj in
             SubjectEditorSheet(storage: storage, existingSubject: subj)
+        }
+        .sheet(item: $topicsSubject) { subj in
+            TopicsSheet(storage: storage, subjectId: subj.id)
         }
         .fileExporter(
             isPresented: $isExporting,
@@ -400,10 +412,20 @@ private struct SubjectRowCard: View {
     let totalSeconds: Int
     let canArchive: Bool
     let onSaveNote: (String) -> Void
+    let onOpenTopics: () -> Void
     let onEdit: () -> Void
     let onToggleArchive: () -> Void
 
     @State private var noteText: String = ""
+
+    private var topicsDone: Int {
+        subject.topics.filter { $0.completed }.count
+    }
+
+    private var topicsRatio: Double {
+        guard !subject.topics.isEmpty else { return 0 }
+        return Double(topicsDone) / Double(subject.topics.count)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -449,6 +471,46 @@ private struct SubjectRowCard: View {
                 .onSubmit {
                     onSaveNote(noteText.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
+
+            Button(action: onOpenTopics) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text("Topics Checklist")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(AppTheme.textPrimary)
+                            Spacer()
+                            Text(subject.topics.isEmpty ? "Add topics" : "\(topicsDone)/\(subject.topics.count) (\(Int((topicsRatio * 100).rounded()))%)")
+                                .font(.system(size: 11, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(!subject.topics.isEmpty && topicsDone == subject.topics.count ? AppTheme.green : AppTheme.textSecondary)
+                        }
+
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color(hex: "#1A1F2E"))
+                                Capsule()
+                                    .fill(subject.color)
+                                    .frame(width: geo.size.width * CGFloat(topicsRatio))
+                            }
+                        }
+                        .frame(height: 5)
+                    }
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(AppTheme.textMuted)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color(hex: "#0D1018"))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(AppTheme.border, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
 
             HStack(spacing: 12) {
                 Spacer()

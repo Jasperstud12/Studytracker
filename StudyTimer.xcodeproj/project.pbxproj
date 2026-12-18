@@ -18,6 +18,8 @@
 		A10000090000000000000001 /* SessionModals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* SessionModals.swift */; };
 		A100000D0000000000000001 /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000D0000000000000001 /* StorageManager.swift */; };
 		A100000E0000000000000001 /* SyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E0000000000000001 /* SyncManager.swift */; };
+		A100000F0000000000000001 /* DeadlinesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000F0000000000000001 /* DeadlinesSheet.swift */; };
+		A10000100000000000000001 /* TopicsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* TopicsSheet.swift */; };
 		A100000A0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000A0000000000000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -33,6 +35,8 @@
 		B10000090000000000000001 /* SessionModals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionModals.swift; sourceTree = "<group>"; };
 		B100000D0000000000000001 /* StorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManager.swift; sourceTree = "<group>"; };
 		B100000E0000000000000001 /* SyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncManager.swift; sourceTree = "<group>"; };
+		B100000F0000000000000001 /* DeadlinesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlinesSheet.swift; sourceTree = "<group>"; };
+		B10000100000000000000001 /* TopicsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicsSheet.swift; sourceTree = "<group>"; };
 		B100000A0000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B100000B0000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B100000C0000000000000001 /* StudyTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StudyTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -71,6 +75,8 @@
 				B10000090000000000000001 /* SessionModals.swift */,
 				B100000D0000000000000001 /* StorageManager.swift */,
 				B100000E0000000000000001 /* SyncManager.swift */,
+				B100000F0000000000000001 /* DeadlinesSheet.swift */,
+				B10000100000000000000001 /* TopicsSheet.swift */,
 				B100000A0000000000000001 /* Assets.xcassets */,
 				B100000B0000000000000001 /* Info.plist */,
 			);
@@ -165,6 +171,8 @@
 				A10000090000000000000001 /* SessionModals.swift in Sources */,
 				A100000D0000000000000001 /* StorageManager.swift in Sources */,
 				A100000E0000000000000001 /* SyncManager.swift in Sources */,
+				A100000F0000000000000001 /* DeadlinesSheet.swift in Sources */,
+				A10000100000000000000001 /* TopicsSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

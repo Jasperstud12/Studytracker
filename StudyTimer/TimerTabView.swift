@@ -7,6 +7,7 @@ struct TimerTabView: View {
     @State private var showFinishSheet = false
     @State private var showManualEntrySheet = false
     @State private var showAddSubjectSheet = false
+    @State private var showCalendarSheet = false
     @State private var editingSession: StudySession? = nil
 
     private var subjects: [Subject] { storage.subjects }
@@ -55,6 +56,9 @@ struct TimerTabView: View {
                             .clipShape(Capsule())
                     }
                     .padding(.top, 4)
+
+                    // Exam Countdown Banner (Opens Mini Calendar)
+                    examCountdownBanner
 
                     // Subject Picker Pill
                     subjectPickerMenu
@@ -205,6 +209,12 @@ struct TimerTabView: View {
                 timerVM.setActiveSubject(created.id)
             }
         }
+        .sheet(isPresented: $showCalendarSheet) {
+            DeadlinesSheet(
+                storage: storage,
+                defaultSubjectId: currentSubject?.id ?? timerVM.activeSubjectId
+            )
+        }
         .onAppear {
             if let first = activeSubjects.first, !activeSubjects.contains(where: { $0.id == timerVM.activeSubjectId }) {
                 timerVM.setActiveSubject(first.id)
@@ -213,6 +223,116 @@ struct TimerTabView: View {
     }
 
     // MARK: - Subviews
+
+    private var examCountdownBanner: some View {
+        let next = storage.nextUpcomingExamOrDeadline
+        let diff = next?.daysUntil ?? -1
+        let boxColor: Color = {
+            if next == nil { return AppTheme.blue }
+            if diff <= 7 { return AppTheme.danger }
+            if diff <= 21 { return AppTheme.amber }
+            return AppTheme.blue
+        }()
+        let daysNum: String = {
+            guard next != nil else { return "--" }
+            return diff == 0 ? "TODAY" : "\(diff)"
+        }()
+        let daysLbl: String = {
+            guard next != nil else { return "DAYS" }
+            if diff == 0 { return "EXAM" }
+            return diff == 1 ? "DAY" : "DAYS"
+        }()
+        let subj = next.flatMap { subjectMap[$0.subjectId] }
+        let dateStr = next?.parsedDate?.formatted(.dateTime.month(.abbreviated).day()) ?? (next?.date ?? "")
+
+        return Button {
+            Haptics.impact(.light)
+            showCalendarSheet = true
+        } label: {
+            HStack(spacing: 11) {
+                VStack(spacing: 1) {
+                    Text(daysNum)
+                        .font(.system(size: 16, weight: .heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(boxColor)
+                    Text(daysLbl)
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(AppTheme.textSecondary)
+                }
+                .frame(minWidth: 54)
+                .padding(.vertical, 6)
+                .padding(.horizontal, 6)
+                .background(boxColor.opacity(0.15))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .stroke(boxColor.opacity(0.32), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    if let next {
+                        Text("\(next.isExam ? "Next Exam" : "Next Deadline"): \(next.title)")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                            .lineLimit(1)
+
+                        HStack(spacing: 5) {
+                            if let subj {
+                                Circle()
+                                    .fill(subj.color)
+                                    .frame(width: 7, height: 7)
+                                Text(subj.name)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(AppTheme.textSecondary)
+                                    .lineLimit(1)
+                                Text("•")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(AppTheme.textMuted)
+                            }
+                            Text(dateStr)
+                                .font(.system(size: 11))
+                                .foregroundStyle(AppTheme.textSecondary)
+                        }
+                    } else {
+                        Text("No upcoming exams yet")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                        Text("Tap to open calendar & add exam dates")
+                            .font(.system(size: 11))
+                            .foregroundStyle(AppTheme.textMuted)
+                    }
+                }
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Calendar")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(AppTheme.textSecondary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6)
+                .background(AppTheme.cardElevated)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(AppTheme.border, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 10)
+            .background(AppTheme.card)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(next != nil ? boxColor.opacity(0.32) : AppTheme.border, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
 
     private var subjectPickerMenu: some View {
         Menu {
