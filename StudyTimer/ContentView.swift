@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @Bindable var storage: StorageManager
     @Bindable var timerVM: TimerViewModel
+    @Bindable var syncManager: SyncManager
     @State private var selectedTab: Int = 0
 
     var body: some View {
@@ -19,7 +20,7 @@ struct ContentView: View {
                 }
                 .tag(1)
 
-            SubjectsTabView(storage: storage, timerVM: timerVM)
+            SubjectsTabView(storage: storage, timerVM: timerVM, syncManager: syncManager)
                 .tabItem {
                     Label("Subjects", systemImage: "books.vertical.fill")
                 }

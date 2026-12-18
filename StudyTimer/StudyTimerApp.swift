@@ -3,13 +3,16 @@ import UIKit
 
 @main
 struct StudyTimerApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var storage: StorageManager
     @State private var timerVM: TimerViewModel
+    @State private var syncManager: SyncManager
 
     init() {
         let manager = StorageManager()
         _storage = State(initialValue: manager)
         _timerVM = State(initialValue: TimerViewModel(storage: manager))
+        _syncManager = State(initialValue: SyncManager(storage: manager))
 
         // Configure sleek OLED dark tab bar appearance
         let tabAppearance = UITabBarAppearance()
@@ -22,8 +25,20 @@ struct StudyTimerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(storage: storage, timerVM: timerVM)
+            ContentView(storage: storage, timerVM: timerVM, syncManager: syncManager)
                 .preferredColorScheme(.dark)
+                .task {
+                    if syncManager.isConnected {
+                        await syncManager.syncNow(pushAfterMerge: true)
+                    }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    if newPhase == .active && syncManager.isConnected {
+                        Task {
+                            await syncManager.syncNow(pushAfterMerge: true)
+                        }
+                    }
+                }
         }
     }
 }

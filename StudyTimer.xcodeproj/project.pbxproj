@@ -17,6 +17,7 @@
 		A10000080000000000000001 /* SubjectsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* SubjectsTabView.swift */; };
 		A10000090000000000000001 /* SessionModals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* SessionModals.swift */; };
 		A100000D0000000000000001 /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000D0000000000000001 /* StorageManager.swift */; };
+		A100000E0000000000000001 /* SyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000E0000000000000001 /* SyncManager.swift */; };
 		A100000A0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000A0000000000000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -31,6 +32,7 @@
 		B10000080000000000000001 /* SubjectsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectsTabView.swift; sourceTree = "<group>"; };
 		B10000090000000000000001 /* SessionModals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionModals.swift; sourceTree = "<group>"; };
 		B100000D0000000000000001 /* StorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageManager.swift; sourceTree = "<group>"; };
+		B100000E0000000000000001 /* SyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncManager.swift; sourceTree = "<group>"; };
 		B100000A0000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B100000B0000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B100000C0000000000000001 /* StudyTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StudyTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -68,6 +70,7 @@
 				B10000080000000000000001 /* SubjectsTabView.swift */,
 				B10000090000000000000001 /* SessionModals.swift */,
 				B100000D0000000000000001 /* StorageManager.swift */,
+				B100000E0000000000000001 /* SyncManager.swift */,
 				B100000A0000000000000001 /* Assets.xcassets */,
 				B100000B0000000000000001 /* Info.plist */,
 			);
@@ -161,6 +164,7 @@
 				A10000080000000000000001 /* SubjectsTabView.swift in Sources */,
 				A10000090000000000000001 /* SessionModals.swift in Sources */,
 				A100000D0000000000000001 /* StorageManager.swift in Sources */,
+				A100000E0000000000000001 /* SyncManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

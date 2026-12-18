@@ -9,6 +9,7 @@ struct Subject: Identifiable, Codable, Equatable {
     var note: String
     var archived: Bool
     var sortOrder: Int
+    var updatedAt: Double
 
     init(
         id: String = UUID().uuidString,
@@ -16,7 +17,8 @@ struct Subject: Identifiable, Codable, Equatable {
         colorHex: String,
         note: String = "",
         archived: Bool = false,
-        sortOrder: Int = 0
+        sortOrder: Int = 0,
+        updatedAt: Double = Date().timeIntervalSince1970 * 1000.0
     ) {
         self.id = id
         self.name = name
@@ -24,6 +26,7 @@ struct Subject: Identifiable, Codable, Equatable {
         self.note = note
         self.archived = archived
         self.sortOrder = sortOrder
+        self.updatedAt = updatedAt
     }
 
     var color: Color {
@@ -31,7 +34,7 @@ struct Subject: Identifiable, Codable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, colorHex, color, note, archived, sortOrder
+        case id, name, colorHex, color, note, archived, sortOrder, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -44,6 +47,7 @@ struct Subject: Identifiable, Codable, Equatable {
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         sortOrder = try c.decodeIfPresent(Int.self, forKey: .sortOrder) ?? 0
+        updatedAt = try c.decodeIfPresent(Double.self, forKey: .updatedAt) ?? 0
     }
 
     func encode(to encoder: Encoder) throws {
@@ -54,6 +58,7 @@ struct Subject: Identifiable, Codable, Equatable {
         try c.encode(note, forKey: .note)
         try c.encode(archived, forKey: .archived)
         try c.encode(sortOrder, forKey: .sortOrder)
+        try c.encode(updatedAt, forKey: .updatedAt)
     }
 }
 
@@ -64,6 +69,7 @@ struct StudySession: Identifiable, Codable, Equatable {
     var endTime: Date
     var durationSec: Int
     var note: String
+    var updatedAt: Double
 
     init(
         id: String = UUID().uuidString,
@@ -71,7 +77,8 @@ struct StudySession: Identifiable, Codable, Equatable {
         startTime: Date,
         endTime: Date,
         durationSec: Int,
-        note: String = ""
+        note: String = "",
+        updatedAt: Double = Date().timeIntervalSince1970 * 1000.0
     ) {
         self.id = id
         self.subjectId = subjectId
@@ -79,10 +86,11 @@ struct StudySession: Identifiable, Codable, Equatable {
         self.endTime = endTime
         self.durationSec = max(1, durationSec)
         self.note = note
+        self.updatedAt = updatedAt
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, subjectId, startTime, endTime, durationSec, note
+        case id, subjectId, startTime, endTime, durationSec, note, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -95,6 +103,7 @@ struct StudySession: Identifiable, Codable, Equatable {
         endTime = Date(timeIntervalSince1970: endMs / 1000.0)
         durationSec = max(1, try c.decode(Int.self, forKey: .durationSec))
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        updatedAt = try c.decodeIfPresent(Double.self, forKey: .updatedAt) ?? endMs
     }
 
     func encode(to encoder: Encoder) throws {
@@ -105,6 +114,7 @@ struct StudySession: Identifiable, Codable, Equatable {
         try c.encode(endTime.timeIntervalSince1970 * 1000.0, forKey: .endTime)
         try c.encode(durationSec, forKey: .durationSec)
         try c.encode(note, forKey: .note)
+        try c.encode(updatedAt, forKey: .updatedAt)
     }
 }
 
@@ -156,6 +166,7 @@ struct StudyBackupPayload: Codable {
     let exportedAt: String?
     let subjects: [Subject]
     let sessions: [StudySession]
+    let deletedSessionIds: [String]?
     let timer: TimerSnapshot?
 }
 
@@ -168,7 +179,7 @@ struct StudyBackupDocument: FileDocument {
         self.data = data
     }
 
-    init(subjects: [Subject], sessions: [StudySession], timer: TimerSnapshot? = nil) {
+    init(subjects: [Subject], sessions: [StudySession], deletedSessionIds: [String] = [], timer: TimerSnapshot? = nil) {
         let formatter = ISO8601DateFormatter()
         let payload = StudyBackupPayload(
             exportedAt: formatter.string(from: Date()),
@@ -178,6 +189,7 @@ struct StudyBackupDocument: FileDocument {
                 return copy
             },
             sessions: sessions,
+            deletedSessionIds: deletedSessionIds,
             timer: timer
         )
         let encoder = JSONEncoder()

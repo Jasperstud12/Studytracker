@@ -4,9 +4,11 @@ import UniformTypeIdentifiers
 struct SubjectsTabView: View {
     @Bindable var storage: StorageManager
     @Bindable var timerVM: TimerViewModel
+    @Bindable var syncManager: SyncManager
 
     @State private var showAddSubjectSheet = false
     @State private var editingSubject: Subject? = nil
+    @State private var tokenInput: String = ""
 
     @State private var isExporting = false
     @State private var isImporting = false
@@ -122,6 +124,9 @@ struct SubjectsTabView: View {
                         }
                     }
 
+                    // Cloud Sync Card (Private GitHub Gist)
+                    cloudSyncCard
+
                     // Backup & Data Card
                     VStack(alignment: .leading, spacing: 10) {
                         Text("DATA & JSON BACKUP")
@@ -236,6 +241,124 @@ struct SubjectsTabView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        .onAppear {
+            if tokenInput.isEmpty && !syncManager.token.isEmpty {
+                tokenInput = syncManager.token
+            }
+        }
+    }
+
+    private var syncStatusColor: Color {
+        switch syncManager.status {
+        case .synced: return AppTheme.green
+        case .syncing: return AppTheme.blue
+        case .error: return AppTheme.danger
+        default: return AppTheme.textMuted
+        }
+    }
+
+    private var cloudSyncCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("CLOUD SYNC (GITHUB GIST)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .tracking(0.8)
+                    .foregroundStyle(AppTheme.textMuted)
+                Spacer()
+                Text(syncManager.status.label)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(syncStatusColor)
+            }
+
+            Text("Auto-syncs sessions & subjects with your PC browser using a private GitHub Gist. Paste a GitHub token with gist permission once.")
+                .font(.system(size: 11))
+                .foregroundStyle(AppTheme.textSecondary)
+
+            SecureField("ghp_... or github_pat_...", text: $tokenInput)
+                .font(.system(size: 13))
+                .foregroundStyle(AppTheme.textPrimary)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color(hex: "#0D1018"))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .stroke(AppTheme.border, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+
+            if syncManager.isConnected && !syncManager.gistId.isEmpty {
+                Text("Private Gist ID: \(syncManager.gistId)")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(AppTheme.textMuted)
+                    .lineLimit(1)
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    Task {
+                        await syncManager.connect(token: tokenInput)
+                        Haptics.notify(.success)
+                        flashStatus(syncManager.status.label)
+                    }
+                } label: {
+                    Text(syncManager.isConnected ? "Update Token" : "Connect & Sync")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(tokenInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? AppTheme.blue.opacity(0.35) : AppTheme.blue)
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+                .disabled(tokenInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                if syncManager.isConnected {
+                    Button {
+                        Task {
+                            await syncManager.syncNow(pushAfterMerge: true)
+                            Haptics.impact(.light)
+                            flashStatus(syncManager.status.label)
+                        }
+                    } label: {
+                        Text("Sync Now")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(AppTheme.cardElevated)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .stroke(AppTheme.border, lineWidth: 1)
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    }
+                }
+            }
+
+            if syncManager.isConnected {
+                Button {
+                    syncManager.disconnect()
+                    tokenInput = ""
+                    Haptics.impact(.light)
+                    flashStatus("Cloud sync disconnected.")
+                } label: {
+                    Text("Disconnect Cloud Sync")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color(hex: "#F87171"))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                }
+            }
+        }
+        .padding(16)
+        .background(AppTheme.card)
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(AppTheme.border, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.top, 8)
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {

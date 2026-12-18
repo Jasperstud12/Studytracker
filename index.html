@@ -48,30 +48,130 @@
       justify-content: center;
     }
 
-    /* Simulated iPhone 15 Plus frame on desktop, fullscreen on mobile */
+    /* Mobile-first shell; expands into full desktop dashboard on PC (>= 860px) */
     .phone-shell {
       position: relative;
-      width: 430px;
-      height: min(932px, 96vh);
+      width: 100vw;
+      height: 100dvh;
+      max-width: 460px;
       background: var(--bg);
-      border-radius: 44px;
-      border: 1px solid #22283A;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 6px #0D1018;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
+    @media (min-width: 461px) and (max-width: 859px) {
+      .phone-shell {
+        width: 430px;
+        height: min(932px, 96vh);
+        border-radius: 44px;
+        border: 1px solid #22283A;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 6px #0D1018;
+      }
+    }
+
     @media (max-width: 460px) {
       body { background: var(--bg); }
+      .status-bar { display: none !important; }
+    }
+
+    .sidebar-brand { display: none; }
+    .sync-dot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .sync-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .sync-dot.syncing { background: var(--blue); animation: pulse 1.2s infinite; }
+    .sync-dot.err { background: var(--danger); }
+
+    @media (min-width: 860px) {
+      body { background: var(--bg); display: block; }
+      .status-bar { display: none !important; }
       .phone-shell {
+        max-width: none;
         width: 100vw;
-        height: 100dvh;
+        height: 100vh;
         border-radius: 0;
         border: none;
         box-shadow: none;
+        flex-direction: row;
       }
-      .status-bar { display: none !important; }
+      .tab-bar {
+        position: static !important;
+        width: 230px !important;
+        height: 100vh !important;
+        flex-shrink: 0;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 6px;
+        padding: 24px 14px !important;
+        border-top: none !important;
+        border-right: 1px solid var(--border);
+        background: #0C0E15 !important;
+        order: -1;
+      }
+      .sidebar-brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 10px 18px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-brand-title {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      .tab-btn {
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+        padding: 11px 14px !important;
+        border-radius: 12px;
+        font-size: 14px !important;
+      }
+      .tab-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+      .tab-btn.active { background: rgba(59, 130, 246, 0.14); color: #93C5FD !important; }
+      .app-main {
+        padding: 28px 36px 40px !important;
+        max-width: 1120px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .timer-layout {
+        display: grid;
+        grid-template-columns: minmax(380px, 1.05fr) minmax(320px, 0.95fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .stats-desktop-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .stats-desktop-grid .card { margin-bottom: 0; }
+      .modal-backdrop { align-items: center !important; }
+      .modal-sheet { max-width: 440px; }
     }
 
     /* Subtle iOS status bar */
@@ -866,79 +966,91 @@
       <section id="tab-timer" class="tab-view active">
         <div class="view-header">
           <h1 class="view-title">Focus</h1>
-          <span id="todayChip" class="section-badge tabular">Today: 0m</span>
-        </div>
-
-        <!-- Subject Picker -->
-        <div class="subject-picker-wrap">
-          <button id="subjectPill" class="subject-pill" type="button">
-            <span class="subject-pill-left">
-              <span id="activeDot" class="color-dot"></span>
-              <span>
-                <span id="activeSubjectName" class="subject-pill-name">Select Subject</span>
-                <span id="activeSubjectNote" class="subject-pill-sub"></span>
-              </span>
-            </span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div id="subjectDropdown" class="dropdown-menu"></div>
-        </div>
-
-        <!-- Break Complete Banner -->
-        <div id="breakDoneBanner" class="break-banner">
-          <span class="break-banner-text">Break complete — ready to focus!</span>
-          <button id="bannerResumeBtn" class="btn btn-green btn-sm" type="button">Resume</button>
-        </div>
-
-        <!-- Main Timer Card -->
-        <div id="timerCard" class="timer-card">
-          <div class="mode-badge">
-            <span class="pulse-dot"></span>
-            <span id="modeLabel">Ready to Focus</span>
-          </div>
-          <div id="timerDisplay" class="timer-display tabular">00:00:00</div>
-          <div id="timerSubtext" class="timer-subtext">Counts up freely — log whenever you finish</div>
-
-          <!-- Study Controls -->
-          <div id="studyControls" class="btn-row">
-            <button id="startPauseBtn" class="btn btn-primary" type="button">Start Focus</button>
-            <button id="finishBtn" class="btn btn-green" type="button" disabled>Finish &amp; Log</button>
-          </div>
-
-          <!-- Break Controls -->
-          <div id="breakControls" class="btn-row" style="display:none;">
-            <button id="addTwoMinBtn" class="btn btn-ghost" type="button" style="flex:0.6;">+2 min</button>
-            <button id="endBreakBtn" class="btn btn-green" type="button" style="flex:1.4;">End Break &amp; Resume</button>
+          <div class="head-actions">
+            <button id="headerSyncPill" class="sync-dot-pill" type="button" title="Cloud Sync Status">
+              <span id="headerSyncDot" class="sync-dot"></span>
+              <span id="headerSyncText">Local</span>
+            </button>
+            <span id="todayChip" class="section-badge tabular">Today: 0m</span>
           </div>
         </div>
 
-        <!-- Break Triggers -->
-        <div class="break-row">
-          <button id="smallBreakBtn" class="break-btn" type="button">
-            <span>
-              <span class="break-btn-title">Small Break</span>
-              <span class="break-btn-sub">Quick recharge</span>
-            </span>
-            <span class="break-pill tabular">5m</span>
-          </button>
-          <button id="longBreakBtn" class="break-btn" type="button">
-            <span>
-              <span class="break-btn-title">Long Break</span>
-              <span class="break-btn-sub">Deep reset</span>
-            </span>
-            <span class="break-pill teal tabular">20m</span>
-          </button>
-        </div>
+        <div class="timer-layout">
+          <div>
+            <!-- Subject Picker -->
+            <div class="subject-picker-wrap">
+              <button id="subjectPill" class="subject-pill" type="button">
+                <span class="subject-pill-left">
+                  <span id="activeDot" class="color-dot"></span>
+                  <span>
+                    <span id="activeSubjectName" class="subject-pill-name">Select Subject</span>
+                    <span id="activeSubjectNote" class="subject-pill-sub"></span>
+                  </span>
+                </span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div id="subjectDropdown" class="dropdown-menu"></div>
+            </div>
 
-        <!-- Today's Study Log -->
-        <div class="section-head">
-          <div style="display:flex;align-items:baseline;gap:8px;">
-            <span class="section-title">Today's Log</span>
-            <span id="todayLogTotal" class="tabular" style="font-size:12px;color:var(--text-muted);font-weight:600;">0 sessions</span>
+            <!-- Break Complete Banner -->
+            <div id="breakDoneBanner" class="break-banner">
+              <span class="break-banner-text">Break complete — ready to focus!</span>
+              <button id="bannerResumeBtn" class="btn btn-green btn-sm" type="button">Resume</button>
+            </div>
+
+            <!-- Main Timer Card -->
+            <div id="timerCard" class="timer-card">
+              <div class="mode-badge">
+                <span class="pulse-dot"></span>
+                <span id="modeLabel">Ready to Focus</span>
+              </div>
+              <div id="timerDisplay" class="timer-display tabular">00:00:00</div>
+              <div id="timerSubtext" class="timer-subtext">Counts up freely — log whenever you finish</div>
+
+              <!-- Study Controls -->
+              <div id="studyControls" class="btn-row">
+                <button id="startPauseBtn" class="btn btn-primary" type="button">Start Focus</button>
+                <button id="finishBtn" class="btn btn-green" type="button" disabled>Finish &amp; Log</button>
+              </div>
+
+              <!-- Break Controls -->
+              <div id="breakControls" class="btn-row" style="display:none;">
+                <button id="addTwoMinBtn" class="btn btn-ghost" type="button" style="flex:0.6;">+2 min</button>
+                <button id="endBreakBtn" class="btn btn-green" type="button" style="flex:1.4;">End Break &amp; Resume</button>
+              </div>
+            </div>
+
+            <!-- Break Triggers -->
+            <div class="break-row">
+              <button id="smallBreakBtn" class="break-btn" type="button">
+                <span>
+                  <span class="break-btn-title">Small Break</span>
+                  <span class="break-btn-sub">Quick recharge</span>
+                </span>
+                <span class="break-pill tabular">5m</span>
+              </button>
+              <button id="longBreakBtn" class="break-btn" type="button">
+                <span>
+                  <span class="break-btn-title">Long Break</span>
+                  <span class="break-btn-sub">Deep reset</span>
+                </span>
+                <span class="break-pill teal tabular">20m</span>
+              </button>
+            </div>
           </div>
-          <button id="manualEntryTimerBtn" class="manual-pill" type="button">+ Manual Entry</button>
+
+          <div>
+            <!-- Today's Study Log -->
+            <div class="section-head">
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span class="section-title">Today's Log</span>
+                <span id="todayLogTotal" class="tabular" style="font-size:12px;color:var(--text-muted);font-weight:600;">0 sessions</span>
+              </div>
+              <button id="manualEntryTimerBtn" class="manual-pill" type="button">+ Manual Entry</button>
+            </div>
+            <div id="todayLogList" class="log-list"></div>
+          </div>
         </div>
-        <div id="todayLogList" class="log-list"></div>
       </section>
 
       <!-- TAB 2: STATS -->
@@ -965,27 +1077,28 @@
           </div>
         </div>
 
-        <!-- Weekly Stacked Bar Chart -->
-        <div class="card">
-          <div class="card-label">
-            <span>Weekly Hours (Last 8 Weeks)</span>
-            <span id="chartMaxLabel" class="tabular">0h max</span>
+        <!-- Weekly Stacked Bar Chart & Subject Distribution -->
+        <div class="stats-desktop-grid" style="margin-bottom:12px;">
+          <div class="card">
+            <div class="card-label">
+              <span>Weekly Hours (Last 8 Weeks)</span>
+              <span id="chartMaxLabel" class="tabular">0h max</span>
+            </div>
+            <div class="chart-wrap">
+              <div id="weeklyBarChart" class="bar-chart"></div>
+              <div id="weeklyBarLabels" class="bar-labels"></div>
+              <div id="weekInspector" class="week-inspector"></div>
+            </div>
           </div>
-          <div class="chart-wrap">
-            <div id="weeklyBarChart" class="bar-chart"></div>
-            <div id="weeklyBarLabels" class="bar-labels"></div>
-            <div id="weekInspector" class="week-inspector"></div>
-          </div>
-        </div>
 
-        <!-- Hours per Subject -->
-        <div class="card">
-          <div class="card-label">
-            <span>Hours per Subject</span>
-            <span id="distTotalLabel" class="tabular">All-Time</span>
+          <div class="card">
+            <div class="card-label">
+              <span>Hours per Subject</span>
+              <span id="distTotalLabel" class="tabular">All-Time</span>
+            </div>
+            <div id="distBar" class="dist-bar"></div>
+            <div id="distList" class="dist-list"></div>
           </div>
-          <div id="distBar" class="dist-bar"></div>
-          <div id="distList" class="dist-list"></div>
         </div>
 
         <!-- All-Time Milestone -->
@@ -1070,8 +1183,27 @@
           <div id="archivedList"></div>
         </div>
 
-        <!-- Backup & Settings -->
+        <!-- Cloud Sync (GitHub Gist) -->
         <div class="card" style="margin-top:18px;">
+          <div class="card-label">
+            <span>Cloud Sync (GitHub Gist)</span>
+            <span id="syncStatusBadge" style="color:var(--text-muted);">Not Connected</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;line-height:1.45;">
+            Auto-syncs sessions &amp; subjects between PC and iPhone using a private GitHub Gist. Paste a GitHub token with <strong>gist</strong> permission once on each device.
+          </div>
+          <label class="field-label" for="gistTokenInput">GitHub Token</label>
+          <input id="gistTokenInput" class="input" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+          <div id="gistIdDisplay" style="font-size:11px;color:var(--text-muted);margin:-6px 0 10px;display:none;"></div>
+          <div class="btn-row">
+            <button id="connectSyncBtn" class="btn btn-primary btn-sm" style="flex:1;" type="button">Connect &amp; Sync</button>
+            <button id="syncNowBtn" class="btn btn-ghost btn-sm" style="flex:1;display:none;" type="button">Sync Now</button>
+            <button id="disconnectSyncBtn" class="btn btn-danger btn-sm" style="display:none;" type="button">Disconnect</button>
+          </div>
+        </div>
+
+        <!-- Backup & Settings -->
+        <div class="card" style="margin-top:12px;">
           <div class="card-label">Data &amp; JSON Backup</div>
           <div class="btn-row" style="margin-bottom:10px;">
             <button id="exportJsonBtn" class="btn btn-ghost btn-sm" style="flex:1;" type="button">Export JSON</button>
@@ -1083,8 +1215,12 @@
       </section>
     </main>
 
-    <!-- Bottom Tab Navigation -->
+    <!-- Bottom Tab Navigation (Left Sidebar on Desktop) -->
     <nav class="tab-bar">
+      <div class="sidebar-brand">
+        <span class="sidebar-brand-title">Focus</span>
+        <span class="section-badge" style="font-size:10px;padding:3px 8px;">PC + iOS</span>
+      </div>
       <button class="tab-btn active" data-tab="timer" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
         <span>Timer</span>
@@ -1163,6 +1299,9 @@
   <script>
     (() => {
       const STORAGE_KEY = 'focus_study_timer_v1';
+      const SYNC_CREDS_KEY = 'focus_study_sync_v1';
+      const GIST_FILENAME = 'study_timer_data.json';
+      const GIST_DESCRIPTION = 'StudyTimer Cloud Sync';
       const COLORS = ['#3B82F6', '#A855F7', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#EF4444', '#6366F1'];
       const DEFAULT_SUBJECTS = [
         { id: 'mat-synth', name: 'Material Synthesis', color: '#3B82F6', note: 'Lab protocols & crystal growth notes', archived: false },
@@ -1194,6 +1333,7 @@
         return {
           subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
           sessions: [],
+          deletedSessionIds: [],
           activeSubjectId: DEFAULT_SUBJECTS[0].id,
           isDemoData: false,
           timer: {
@@ -1220,6 +1360,7 @@
             ...parsed,
             subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : base.subjects,
             sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            deletedSessionIds: Array.isArray(parsed.deletedSessionIds) ? parsed.deletedSessionIds : [],
             timer: { ...base.timer, ...(parsed.timer || {}) }
           };
         } catch {
@@ -1227,8 +1368,230 @@
         }
       }
 
-      function saveState() {
+      function saveState(shouldSync = false) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        if (shouldSync) scheduleCloudSync();
+      }
+
+      // --- Cloud Sync (Private GitHub Gist) ---
+      let syncCreds = loadSyncCreds();
+      let syncStatus = { state: syncCreds.token ? 'idle' : 'off', label: syncCreds.token ? 'Connected' : 'Local' };
+      let syncDebounceTimer = null;
+      let syncInFlight = false;
+
+      function loadSyncCreds() {
+        try {
+          const raw = localStorage.getItem(SYNC_CREDS_KEY);
+          if (!raw) return { token: '', gistId: '' };
+          const p = JSON.parse(raw);
+          return { token: String(p.token || ''), gistId: String(p.gistId || '') };
+        } catch {
+          return { token: '', gistId: '' };
+        }
+      }
+
+      function saveSyncCreds() {
+        try { localStorage.setItem(SYNC_CREDS_KEY, JSON.stringify(syncCreds)); } catch {}
+      }
+
+      function setSyncUI(statusState, label) {
+        syncStatus = { state: statusState, label };
+        const dot = $('headerSyncDot');
+        const txt = $('headerSyncText');
+        const badge = $('syncStatusBadge');
+        if (dot) dot.className = 'sync-dot' + (statusState === 'ok' ? ' ok' : statusState === 'syncing' ? ' syncing' : statusState === 'err' ? ' err' : '');
+        if (txt) txt.textContent = label;
+        if (badge) {
+          badge.textContent = label;
+          badge.style.color = statusState === 'ok' ? 'var(--green)' : statusState === 'err' ? 'var(--danger)' : statusState === 'syncing' ? 'var(--blue)' : 'var(--text-muted)';
+        }
+        const connected = Boolean(syncCreds.token);
+        if ($('syncNowBtn')) $('syncNowBtn').style.display = connected ? 'inline-flex' : 'none';
+        if ($('disconnectSyncBtn')) $('disconnectSyncBtn').style.display = connected ? 'inline-flex' : 'none';
+        if ($('connectSyncBtn')) $('connectSyncBtn').textContent = connected ? 'Update Token' : 'Connect & Sync';
+        if ($('gistIdDisplay')) {
+          if (connected && syncCreds.gistId) {
+            $('gistIdDisplay').style.display = 'block';
+            $('gistIdDisplay').textContent = `Private Gist ID: ${syncCreds.gistId}`;
+          } else {
+            $('gistIdDisplay').style.display = 'none';
+          }
+        }
+      }
+
+      function gistHeaders(token) {
+        return {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+      }
+
+      async function findOrCreateSyncGist(token) {
+        if (syncCreds.gistId) {
+          const check = await fetch(`https://api.github.com/gists/${syncCreds.gistId}`, { headers: gistHeaders(token) });
+          if (check.ok) return await check.json();
+          if (check.status === 401 || check.status === 403) throw new Error('Invalid GitHub token or missing gist permission');
+        }
+        const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers: gistHeaders(token) });
+        if (!listRes.ok) throw new Error(listRes.status === 401 ? 'Invalid GitHub token' : `GitHub error (${listRes.status})`);
+        const gists = await listRes.json();
+        const existing = gists.find(g => g.files && g.files[GIST_FILENAME]);
+        if (existing) {
+          syncCreds.gistId = existing.id;
+          saveSyncCreds();
+          const fullRes = await fetch(`https://api.github.com/gists/${existing.id}`, { headers: gistHeaders(token) });
+          if (!fullRes.ok) throw new Error('Could not read sync Gist');
+          return await fullRes.json();
+        }
+        const createRes = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: gistHeaders(token),
+          body: JSON.stringify({
+            description: GIST_DESCRIPTION,
+            public: false,
+            files: { [GIST_FILENAME]: { content: buildSyncPayloadJson() } }
+          })
+        });
+        if (!createRes.ok) throw new Error('Could not create private Gist (check gist scope)');
+        const created = await createRes.json();
+        syncCreds.gistId = created.id;
+        saveSyncCreds();
+        return created;
+      }
+
+      function buildSyncPayloadJson() {
+        return JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          subjects: state.subjects.map((s, idx) => ({
+            id: s.id,
+            name: s.name,
+            color: s.color,
+            note: s.note || '',
+            archived: Boolean(s.archived),
+            sortOrder: typeof s.sortOrder === 'number' ? s.sortOrder : idx,
+            updatedAt: s.updatedAt || 0
+          })),
+          sessions: state.sessions.map(s => ({
+            id: s.id,
+            subjectId: s.subjectId,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            durationSec: s.durationSec,
+            note: s.note || '',
+            updatedAt: s.updatedAt || s.endTime || 0
+          })),
+          deletedSessionIds: (state.deletedSessionIds || []).slice(-500)
+        }, null, 2);
+      }
+
+      function mergeRemotePayload(remote) {
+        if (!remote || typeof remote !== 'object') return false;
+        const deletedSet = new Set([...(state.deletedSessionIds || []), ...(Array.isArray(remote.deletedSessionIds) ? remote.deletedSessionIds : [])]);
+
+        // Merge subjects by id
+        const subjMap = new Map();
+        (state.subjects || []).forEach(s => subjMap.set(s.id, s));
+        if (Array.isArray(remote.subjects)) {
+          remote.subjects.forEach((rs, idx) => {
+            const norm = {
+              id: rs.id,
+              name: rs.name,
+              color: rs.color || rs.colorHex || '#3B82F6',
+              note: rs.note || '',
+              archived: Boolean(rs.archived),
+              sortOrder: typeof rs.sortOrder === 'number' ? rs.sortOrder : idx,
+              updatedAt: rs.updatedAt || 0
+            };
+            const local = subjMap.get(norm.id);
+            if (!local || norm.updatedAt >= (local.updatedAt || 0)) {
+              subjMap.set(norm.id, norm);
+            }
+          });
+        }
+        const mergedSubjects = Array.from(subjMap.values()).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+        // Merge sessions by id, respecting deletions
+        const sessMap = new Map();
+        (state.sessions || []).forEach(s => {
+          if (!deletedSet.has(s.id)) sessMap.set(s.id, s);
+        });
+        if (Array.isArray(remote.sessions)) {
+          remote.sessions.forEach(rs => {
+            if (!rs || !rs.id || deletedSet.has(rs.id)) return;
+            const norm = {
+              id: rs.id,
+              subjectId: rs.subjectId,
+              startTime: rs.startTime,
+              endTime: rs.endTime,
+              durationSec: rs.durationSec,
+              note: rs.note || '',
+              updatedAt: rs.updatedAt || rs.endTime || 0
+            };
+            const local = sessMap.get(norm.id);
+            if (!local || norm.updatedAt >= (local.updatedAt || local.endTime || 0)) {
+              sessMap.set(norm.id, norm);
+            }
+          });
+        }
+        const mergedSessions = Array.from(sessMap.values()).sort((a, b) => b.endTime - a.endTime);
+
+        state.subjects = mergedSubjects.length ? mergedSubjects : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+        state.sessions = mergedSessions;
+        state.deletedSessionIds = Array.from(deletedSet).slice(-500);
+        if (!state.subjects.some(s => s.id === state.activeSubjectId && !s.archived)) {
+          state.activeSubjectId = (state.subjects.find(s => !s.archived) || state.subjects[0]).id;
+        }
+        saveState(false);
+        return true;
+      }
+
+      async function syncWithGist(pushAfterMerge = true, showFeedback = false) {
+        if (!syncCreds.token || syncInFlight) return;
+        syncInFlight = true;
+        setSyncUI('syncing', 'Syncing...');
+        try {
+          const gist = await findOrCreateSyncGist(syncCreds.token);
+          const fileObj = gist.files && gist.files[GIST_FILENAME];
+          let remoteJson = null;
+          if (fileObj) {
+            const rawText = fileObj.truncated && fileObj.raw_url
+              ? await (await fetch(fileObj.raw_url)).text()
+              : (fileObj.content || '');
+            if (rawText.trim()) {
+              try { remoteJson = JSON.parse(rawText); } catch {}
+            }
+          }
+          if (remoteJson) {
+            mergeRemotePayload(remoteJson);
+            renderAll();
+          }
+          if (pushAfterMerge) {
+            const patchRes = await fetch(`https://api.github.com/gists/${syncCreds.gistId}`, {
+              method: 'PATCH',
+              headers: gistHeaders(syncCreds.token),
+              body: JSON.stringify({
+                description: GIST_DESCRIPTION,
+                files: { [GIST_FILENAME]: { content: buildSyncPayloadJson() } }
+              })
+            });
+            if (!patchRes.ok) throw new Error(`Sync upload failed (${patchRes.status})`);
+          }
+          const tStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setSyncUI('ok', `Synced ${tStr}`);
+          if (showFeedback) showToast('Cloud sync complete');
+        } catch (err) {
+          setSyncUI('err', 'Sync error');
+          if (showFeedback) showToast(err.message || 'Cloud sync failed');
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      function scheduleCloudSync() {
+        if (!syncCreds.token) return;
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => syncWithGist(true, false), 1400);
       }
 
       // --- Helpers ---
@@ -1419,12 +1782,13 @@
           startTime: now - elapsedSec * 1000,
           endTime: now,
           durationSec: elapsedSec,
-          note
+          note,
+          updatedAt: now
         });
         state.timer.studyElapsedMs = 0;
         state.timer.studyRunning = false;
         state.timer.studyLastStart = null;
-        saveState();
+        saveState(true);
         $('logModal').classList.remove('open');
         renderAll();
         showToast(`Logged ${fmtHuman(elapsedSec)} session`);
@@ -1685,6 +2049,7 @@
           existing.endTime = endTime;
           existing.startTime = endTime - durationSec * 1000;
           existing.note = note;
+          existing.updatedAt = Date.now();
           showToast('Session updated');
         } else {
           if (dateStr === todayStr) {
@@ -1698,12 +2063,13 @@
             startTime: endTime - durationSec * 1000,
             endTime,
             durationSec,
-            note
+            note,
+            updatedAt: Date.now()
           });
           showToast(`Logged ${fmtHuman(durationSec)} session`);
         }
 
-        saveState();
+        saveState(true);
         $('sessionEditorModal').classList.remove('open');
         editingSessionId = null;
         renderAll();
@@ -1712,7 +2078,8 @@
       function deleteEditedSession() {
         if (!editingSessionId) return;
         state.sessions = state.sessions.filter(s => s.id !== editingSessionId);
-        saveState();
+        state.deletedSessionIds = [...new Set([...(state.deletedSessionIds || []), editingSessionId])].slice(-500);
+        saveState(true);
         $('sessionEditorModal').classList.remove('open');
         editingSessionId = null;
         renderAll();
@@ -1990,7 +2357,8 @@
             const subj = state.subjects.find(x => x.id === inp.dataset.noteId);
             if (subj) {
               subj.note = inp.value.trim();
-              saveState();
+              subj.updatedAt = Date.now();
+              saveState(true);
               renderSubjectPicker();
               showToast('Note saved');
             }
@@ -2011,7 +2379,8 @@
               return;
             }
             subj.archived = !subj.archived;
-            saveState();
+            subj.updatedAt = Date.now();
+            saveState(true);
             renderAll();
             showToast(subj.archived ? 'Subject archived' : 'Subject restored');
           });
@@ -2053,6 +2422,7 @@
             subj.name = name;
             subj.color = pickedColor;
             subj.note = note;
+            subj.updatedAt = Date.now();
           }
         } else {
           const newSubj = {
@@ -2060,12 +2430,14 @@
             name,
             color: pickedColor,
             note,
-            archived: false
+            archived: false,
+            sortOrder: state.subjects.length,
+            updatedAt: Date.now()
           };
           state.subjects.push(newSubj);
           state.activeSubjectId = newSubj.id;
         }
-        saveState();
+        saveState(true);
         $('subjectModal').classList.remove('open');
         renderAll();
         showToast(editingSubjectId ? 'Subject updated' : 'Subject added');
@@ -2164,9 +2536,10 @@
             }
             state.subjects = data.subjects;
             state.sessions = data.sessions;
+            state.deletedSessionIds = Array.isArray(data.deletedSessionIds) ? data.deletedSessionIds : [];
             state.activeSubjectId = state.subjects[0]?.id || DEFAULT_SUBJECTS[0].id;
             state.isDemoData = false;
-            saveState();
+            saveState(true);
             renderAll();
             showToast(`Imported ${data.sessions.length} sessions`);
           } catch {
@@ -2178,8 +2551,10 @@
 
       function resetAllData() {
         if (!confirm('Reset all subjects, notes, and logged study sessions?')) return;
+        const oldIds = state.sessions.map(s => s.id);
         state = defaultState();
-        saveState();
+        state.deletedSessionIds = oldIds.slice(-500);
+        saveState(true);
         renderAll();
         showToast('All data reset');
       }
@@ -2244,15 +2619,53 @@
       });
       $('resetAllBtn').addEventListener('click', resetAllData);
 
+      // Cloud Sync UI events
+      $('headerSyncPill').addEventListener('click', () => {
+        if (syncCreds.token) {
+          syncWithGist(true, true);
+        } else {
+          document.querySelector('[data-tab="subjects"]').click();
+          setTimeout(() => $('gistTokenInput').focus(), 80);
+        }
+      });
+      $('connectSyncBtn').addEventListener('click', async () => {
+        const tok = $('gistTokenInput').value.trim();
+        if (!tok) { showToast('Paste your GitHub token first'); return; }
+        syncCreds.token = tok;
+        saveSyncCreds();
+        await syncWithGist(true, true);
+      });
+      $('syncNowBtn').addEventListener('click', () => syncWithGist(true, true));
+      $('disconnectSyncBtn').addEventListener('click', () => {
+        syncCreds = { token: '', gistId: '' };
+        saveSyncCreds();
+        $('gistTokenInput').value = '';
+        setSyncUI('off', 'Local');
+        showToast('Cloud sync disconnected');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && syncCreds.token) {
+          syncWithGist(true, false);
+        }
+      });
+
       // Close modals on backdrop click
       [$('logModal'), $('subjectModal'), $('sessionEditorModal')].forEach(m => {
         m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
       });
 
       // Boot
+      if (syncCreds.token) {
+        $('gistTokenInput').value = syncCreds.token;
+        setSyncUI('idle', 'Connected');
+      } else {
+        setSyncUI('off', 'Local');
+      }
       renderAll();
       tick();
       tickHandle = setInterval(tick, 250);
+      if (syncCreds.token) syncWithGist(true, false);
     })();
   </script>
 </body>
